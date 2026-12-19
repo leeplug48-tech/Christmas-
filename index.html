@@ -632,6 +632,8 @@
           ui();
         }
         function toggle() { playing ? pause() : play(); }
+        // Try immediately on page load. Browsers may reject this until a user gesture.
+        function autoplay() { if (!playing) play(); }
         function toggleMute() {
           muted = !muted;
           if (master) master.gain.setTargetAtTime(muted ? 0 : 0.22, ctx.currentTime, 0.05);
@@ -653,11 +655,27 @@
             icon.appendChild(slash);
           } else if (!muted && slash) slash.remove();
         }
-        return { toggle: toggle, mute: toggleMute, isPlaying: function () { return playing; } };
+        return { toggle: toggle, autoplay: autoplay, mute: toggleMute, isPlaying: function () { return playing; } };
       })();
 
       $("musicBtn").addEventListener("click", function () { Music.toggle(); });
       $("muteBtn").addEventListener("click", function () { Music.mute(); });
+
+      // Best-effort autoplay: if the browser blocks sound on load, the first
+      // real interaction starts it without requiring a second music-button click.
+      var autoplayFallback = function () {
+        Music.autoplay();
+        if (Music.isPlaying()) {
+          ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (eventName) {
+            window.removeEventListener(eventName, autoplayFallback, { capture: true });
+          });
+        }
+      };
+      ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (eventName) {
+        window.addEventListener(eventName, autoplayFallback, { capture: true, passive: true });
+      });
+      window.setTimeout(function () { Music.autoplay(); }, 180);
+
       document.addEventListener("visibilitychange", function () {
         if (document.hidden && Music.isPlaying()) Music.toggle();
       });
