@@ -474,7 +474,7 @@
         </div>
 
         <div class="link-preview">
-          <label for="linkOut">Your compact surprise link</label>
+          <label for="linkOut">Your short surprise link</label>
           <div class="link-box" id="linkOut" aria-live="polite"></div>
         </div>
 
@@ -482,7 +482,7 @@
           <button type="submit" class="btn btn-primary" id="shareBtn" disabled>Share as a Surprise</button>
           <button type="button" class="btn btn-ghost" id="copyBtn" disabled>Copy Link</button>
         </div>
-        <p class="recent-note" style="margin-top:12px;font-family:var(--sans);font-size:.78rem;color:var(--muted)">Tip: type a name to build the link. Everything happens in your browser; nothing is sent to a server.</p>
+        <p class="recent-note" style="margin-top:12px;font-family:var(--sans);font-size:.78rem;color:var(--muted)">Short-link mode: the URL contains only the recipient name, so it looks like <strong>your-domain.vercel.app/lee</strong>. Everything happens in your browser; nothing is sent to a server.</p>
       </form>
 
       <!-- ===== Recent surprises ===== -->
@@ -809,14 +809,11 @@
           note: fNote.value.trim().slice(0, 280)
         };
         if (!data.to) return "";
-        // Ultra-short route for the common no-sender / community-note greeting.
-        var shortNote = "Thank you for being part of our community this year.";
-        if (!data.from && (!data.note || data.note === shortNote)) {
-          var slug = data.to.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-          if (slug) return baseUrl + slug + (data.role !== "friend" ? "?r=" + encodeURIComponent(data.role) : "");
-        }
-        // Full custom messages stay compact and keep every field intact.
-        return baseUrl + "?s=" + encodeBase64Url(JSON.stringify(data));
+        // Always use the shortest shareable format: /recipient-name.
+        // The recipient sees a warm generic thank-you; sender and note remain local to the sender form.
+        var slug = data.to.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        if (slug) return baseUrl + slug + (data.role !== "friend" ? "?r=" + encodeURIComponent(data.role) : "");
+        return baseUrl;
       }
 
       function refresh() {

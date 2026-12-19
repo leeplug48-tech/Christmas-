@@ -13,5 +13,5 @@ Import this repository at https://vercel.com/new, choose **Other** as the framew
 - `vercel.json`: lets short routes such as `/Aisha` load the static page
 
 ## Surprise links
-The builder creates short name links such as `https://your-site.vercel.app/aisha` for simple greetings. Fully personalized sender/note messages use compact static links such as `https://your-site.vercel.app/?s=eyJ0byI6...` so no personalization is lost. The payload is URL-safe encoded in the link itself, so no database is needed. Legacy `?to=...&from=...&role=...&note=...` links also continue to work.
+The builder creates short name links such as `https://your-site.vercel.app/aisha` for simple greetings. The short link contains the recipient name only, for example `https://your-site.vercel.app/lee`, so it stays easy to share. The recipient receives the festive LEE TECH greeting and community thank-you. Legacy `?to=...&from=...&role=...&note=...` links and earlier `?s=...` links also continue to work.
 Roles: `customer`, `member`, `friend`.
