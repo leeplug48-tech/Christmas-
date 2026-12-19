@@ -678,14 +678,22 @@
         }
 
         function play() {
-          if (!ensureCtx()) { toast("Your browser doesn't support Web Audio."); return; }
-          if (ctx.state === "suspended") ctx.resume();
-          if (playing) return;
-          playing = true; stopAt = Infinity;
-          var t0 = ctx.currentTime + 0.1;
-          stopAt = scheduleLoop(t0);
-          timer = setTimeout(loopAgain, (stopAt - ctx.currentTime - 0.5) * 1000);
-          ui();
+          if (playing) return true;
+          if (!ensureCtx()) { toast("Your browser doesn't support Web Audio."); return false; }
+          var start = function () {
+            if (playing || !ctx) return;
+            playing = true; stopAt = Infinity;
+            var t0 = ctx.currentTime + 0.1;
+            stopAt = scheduleLoop(t0);
+            timer = setTimeout(loopAgain, Math.max(250, (stopAt - ctx.currentTime - 0.5) * 1000));
+            ui();
+          };
+          if (ctx.state === "suspended") {
+            var resumed = ctx.resume();
+            if (resumed && resumed.then) resumed.then(start).catch(function () {});
+            else start();
+          } else start();
+          return true;
         }
         function loopAgain() {
           if (!playing) return;
@@ -709,8 +717,8 @@
           ui();
         }
         function toggle() { playing ? pause() : play(); }
-        // Try immediately on page load. Browsers may reject this until a user gesture.
-        function autoplay() { if (!playing) play(); }
+        // Try immediately; browsers that block autoplay are retried after a real gesture.
+        function autoplay() { return playing || play(); }
         function setPreset(name) {
           if (!PRESETS[name]) return;
           presetName = name;
@@ -760,7 +768,10 @@
 
       // Best-effort autoplay: if the browser blocks sound on load, the first
       // real interaction starts it without requiring a second music-button click.
-      var autoplayFallback = function () {
+      var autoplayFallback = function (event) {
+        // Do not start and immediately pause when the user intentionally clicks
+        // the play/pause button; its own click handler should control playback.
+        if (event && event.target && event.target.closest && event.target.closest("#musicBtn")) return;
         Music.autoplay();
         if (Music.isPlaying()) {
           ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (eventName) {
@@ -775,6 +786,7 @@
 
       document.addEventListener("visibilitychange", function () {
         if (document.hidden && Music.isPlaying()) Music.toggle();
+        else if (!document.hidden) window.setTimeout(function () { Music.autoplay(); }, 120);
       });
 
       /* =========================================================
