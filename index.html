@@ -13,14 +13,20 @@
   <meta property="og:site_name" content="LEE TECH" />
   <meta property="og:title" content="LEE TECH | Litany of Gratitude" />
   <meta property="og:description" content="Thank you for over a year of trust, loyalty and community. A Christmas & New Year blessing from LEE TECH." />
-  <meta property="og:url" content="" id="ogUrl" />
-  <!-- For a picture in WhatsApp/social previews, host the logo and put its full URL here, e.g. https://your-site.vercel.app/leetech-logo.png -->
-  <meta property="og:image" content="" id="ogImage" />
-  <meta name="twitter:card" content="summary" />
+  <!-- Relative asset URLs work on any Vercel domain, including preview deployments. -->
+  <meta property="og:url" content="/" id="ogUrl" />
+  <meta property="og:image" content="/og-image.png" id="ogImage" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="LEE TECH | Litany of Gratitude" />
   <meta name="twitter:description" content="Thank you for over a year of trust, loyalty and community. A Christmas & New Year blessing from LEE TECH." />
+  <meta name="twitter:image" content="/og-image.png" />
+  <meta name="twitter:image:alt" content="LEE TECH gold and blue technology emblem" />
 
-  <link rel="icon" type="image/png" href="./leetech-logo.png" />
+  <link rel="canonical" href="/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="alternate icon" type="image/png" href="./leetech-logo.png" />
   <link rel="apple-touch-icon" href="./leetech-logo.png" />
 
   <style>
@@ -429,7 +435,7 @@
         </div>
 
         <div class="link-preview">
-          <label for="linkOut">Your surprise link</label>
+          <label for="linkOut">Your compact surprise link</label>
           <div class="link-box" id="linkOut" aria-live="polite"></div>
         </div>
 
@@ -513,7 +519,7 @@
       var isHttp = location.protocol === "http:" || location.protocol === "https:";
       if (isHttp) {
         $("ogUrl").setAttribute("content", location.origin + location.pathname);
-        $("ogImage").setAttribute("content", location.origin + location.pathname.replace(/[^\/]*$/, "") + "leetech-logo.png");
+        $("ogImage").setAttribute("content", location.origin + location.pathname.replace(/[^\/]*$/, "") + "og-image.png");
       } else {
         $("ogUrl").remove(); $("ogImage").remove();
       }
@@ -657,7 +663,7 @@
       });
 
       /* =========================================================
-         4. Personalized surprise banner (URL params, database-free)
+         4. Personalized surprise banner (compact URL, no database)
          ========================================================= */
       var ROLES = {
         customer: "Our valued customer",
@@ -665,6 +671,20 @@
         friend: "Our dear friend"
       };
       var params = new URLSearchParams(location.search);
+      function decodeBase64Url(value) {
+        try {
+          var pad = value.length % 4;
+          if (pad) value += "=".repeat(4 - pad);
+          var binary = atob(value.replace(/-/g, "+").replace(/_/g, "/"));
+          var bytes = [];
+          for (var i = 0; i < binary.length; i++) bytes.push("%" + ("00" + binary.charCodeAt(i).toString(16)).slice(-2));
+          return decodeURIComponent(bytes.join(""));
+        } catch (e) { return ""; }
+      }
+      function encodeBase64Url(value) {
+        var bytes = unescape(encodeURIComponent(value));
+        return btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
       function clean(v, max) {
         if (!v) return "";
         v = String(v).replace(/[<>]/g, "").trim();
@@ -684,10 +704,13 @@
       }
 
       (function showSurprise() {
-        var to = decodeParam(params.get("to"), 60);
-        var from = decodeParam(params.get("from"), 60);
-        var role = (params.get("role") || "").toLowerCase();
-        var note = decodeParam(params.get("note"), 280);
+        var compact = params.get("s"), payload = compact ? decodeBase64Url(compact) : "";
+        var data = {};
+        if (payload) { try { data = JSON.parse(payload) || {}; } catch (e) { data = {}; } }
+        var to = clean(data.to || decodeParam(params.get("to"), 60), 60);
+        var from = clean(data.from || decodeParam(params.get("from"), 60), 60);
+        var role = String(data.role || params.get("role") || "").toLowerCase();
+        var note = clean(data.note || decodeParam(params.get("note"), 280), 280);
         if (!to && !from && !note) return;
         if (!ROLES[role]) role = "";
         $("spGreet").textContent = to ? ("Dear " + to + ",") : "Dear friend,";
@@ -716,13 +739,14 @@
       var baseUrl = location.origin + location.pathname;
 
       function buildUrl() {
-        var q = [];
-        var to = fTo.value.trim(), from = fFrom.value.trim(), note = fNote.value.trim(), role = fRole.value;
-        if (to) q.push("to=" + encodeURIComponent(to));
-        if (from) q.push("from=" + encodeURIComponent(from));
-        if (role) q.push("role=" + encodeURIComponent(role));
-        if (note) q.push("note=" + encodeURIComponent(note));
-        return q.length ? baseUrl + "?" + q.join("&") : "";
+        var data = {
+          to: fTo.value.trim().slice(0, 60),
+          from: fFrom.value.trim().slice(0, 60),
+          role: fRole.value,
+          note: fNote.value.trim().slice(0, 280)
+        };
+        if (!data.to) return "";
+        return baseUrl + "?s=" + encodeBase64Url(JSON.stringify(data));
       }
 
       function refresh() {

@@ -8,7 +8,9 @@ Import this repository at https://vercel.com/new, choose **Other** as the framew
 ## Files
 - `index.html`: the entire site (CSS + JS embedded)
 - `leetech-logo.png`: LEE TECH logo (the page falls back to a gold SVG badge if it is missing)
+- `favicon.svg`: lightweight browser tab icon
+- `og-image.png`: 1200×630 social preview image for WhatsApp, SMS and social platforms
 
 ## Surprise links
-Share links such as `https://your-site.vercel.app/?to=Sara&from=Lee&role=customer&note=Merry%20Christmas`
+The builder creates compact static links such as `https://your-site.vercel.app/?s=eyJ0byI6...`. The payload is URL-safe encoded in the link itself, so no database is needed. Legacy `?to=...&from=...&role=...&note=...` links also continue to work.
 Roles: `customer`, `member`, `friend`.
