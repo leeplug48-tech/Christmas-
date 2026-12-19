@@ -281,6 +281,23 @@
     .recent-empty { color: var(--muted); font-style: italic; font-size: 0.95rem; margin-top: 10px; }
 
     /* ===== Footer ===== */
+    /* Shared personal links intentionally show only the recipient card. */
+    body.personalized-only .topbar,
+    body.personalized-only .hero > .ornament,
+    body.personalized-only .hero > .seal,
+    body.personalized-only .hero > .greeting,
+    body.personalized-only .hero > .greeting-sub,
+    body.personalized-only .note,
+    body.personalized-only .litany,
+    body.personalized-only .blessing,
+    body.personalized-only #surprise-builder,
+    body.personalized-only footer { display: none; }
+    body.personalized-only .page { max-width: 680px; min-height: 100vh; display: flex; align-items: center; padding-top: 42px; padding-bottom: 42px; }
+    body.personalized-only .hero { width: 100%; padding: 0; }
+    body.personalized-only .surprise { margin-top: 0; width: 100%; }
+    body.personalized-only .surprise-box { padding: clamp(42px, 8vw, 72px) clamp(22px, 6vw, 54px); }
+    body.personalized-only .surprise-dismiss { display: none; }
+
     footer { text-align: center; margin-top: clamp(64px, 10vw, 110px); color: var(--muted); font-size: 0.95rem; }
     footer .ornament { margin-bottom: 16px; }
     footer .ornament::before, footer .ornament::after { width: min(64px, 12vw); }
@@ -775,10 +792,12 @@
         if (shortName && !note) note = "Thank you for being part of our community this year.";
         if (!to && !from && !note) return;
         if (!ROLES[role]) role = "";
+        // Shared links are intentionally a private-looking personal card, not the full page.
+        document.body.classList.add("personalized-only");
         $("spGreet").textContent = to ? ("Dear " + to + ",") : "Dear friend,";
         $("spRole").textContent = role
-          ? (ROLES[role] + " · LEE TECH thanks you for more than a year of support.")
-          : "LEE TECH thanks you for more than a year of support.";
+          ? ROLES[role].replace(/^Our /, "")
+          : "A Christmas & New Year greeting just for you";
         if (note) { $("spNote").textContent = note; $("spNote").hidden = false; }
         if (from) { $("spFrom").querySelector("strong").textContent = from; $("spFrom").hidden = false; }
         $("surprise").hidden = false;
@@ -787,6 +806,7 @@
 
       $("spDismiss").addEventListener("click", function () {
         $("surprise").hidden = true;
+        document.body.classList.remove("personalized-only");
         document.title = "LEE TECH | Litany of Gratitude";
         if (history.replaceState) history.replaceState(null, "", location.pathname);
       });
