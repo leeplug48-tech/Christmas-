@@ -42,9 +42,13 @@
       --ivory: #f4eee0;
       --muted: #a9b0c8;
       --line: rgba(212, 175, 106, 0.28);
+      --accent-glow: rgba(212, 175, 106, 0.35);
       --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
       --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
+    body.theme-ruby { --navy-900:#1a0710; --navy-800:#2b0b18; --navy-700:#471329; --navy-600:#64203a; --gold:#ef7180; --gold-light:#ffd0c8; --gold-deep:#b93452; --cyan:#ffb36b; --line:rgba(239,113,128,.34); --accent-glow:rgba(239,113,128,.38); }
+    body.theme-evergreen { --navy-900:#04130f; --navy-800:#08251d; --navy-700:#0d3a2d; --navy-600:#145340; --gold:#d8b85c; --gold-light:#fff0ad; --gold-deep:#9b7a2c; --cyan:#75e2b1; --line:rgba(216,184,92,.32); --accent-glow:rgba(117,226,177,.32); }
+    body.theme-arctic { --navy-900:#041421; --navy-800:#08283d; --navy-700:#104463; --navy-600:#176080; --gold:#69d8ff; --gold-light:#d5f7ff; --gold-deep:#3291bf; --cyan:#a7efff; --line:rgba(105,216,255,.34); --accent-glow:rgba(105,216,255,.4); }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
@@ -129,7 +133,12 @@
     .icon-btn.paused .i-pause { display: none; }
     .icon-btn[aria-pressed="true"] { color: #ff8a8a; }
     .icon-btn.playing { animation: glowPulse 2.4s ease-in-out infinite; }
-    @keyframes glowPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(212,175,106,0.5); } 50% { box-shadow: 0 0 18px 2px rgba(212,175,106,0.35); } }
+    @keyframes glowPulse { 0%,100% { box-shadow: 0 0 0 0 var(--accent-glow); } 50% { box-shadow: 0 0 18px 2px var(--accent-glow); } }
+    .festive-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .theme-select, .preset-select { max-width:126px; border:1px solid var(--line); border-radius:999px; padding:8px 10px; color:var(--gold-light); background:rgba(5,10,26,.72); font:600 .72rem var(--sans); cursor:pointer; }
+    .theme-select:focus-visible, .preset-select:focus-visible { outline:2px solid var(--gold-light); outline-offset:2px; }
+    .theme-select option, .preset-select option { background:var(--navy-800); color:var(--ivory); }
+    .audio-ctrl { display:flex; align-items:center; gap:7px; }
 
     /* ===== Ornament ===== */
     .ornament { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--gold); }
@@ -345,7 +354,16 @@
         </span>
         <span class="brand-name">LEE TECH<small>Gratitude · 2026</small></span>
       </a>
-      <div class="audio-ctrl">
+      <div class="festive-controls" aria-label="Festive controls">
+        <label class="sr-only" for="themeSelect">Color theme</label>
+        <select class="theme-select" id="themeSelect" title="Choose a festive color theme">
+          <option value="classic">Classic Gold</option><option value="ruby">Ruby Noel</option><option value="evergreen">Evergreen</option><option value="arctic">Arctic Cyan</option>
+        </select>
+        <label class="sr-only" for="presetSelect">Sound preset</label>
+        <select class="preset-select" id="presetSelect" title="Choose a Christmas melody sound">
+          <option value="musicbox">Music Box</option><option value="bells">Bell Choir</option><option value="warm">Warm Chimes</option>
+        </select>
+        <div class="audio-ctrl">
         <button type="button" class="icon-btn paused" id="musicBtn" aria-label="Play Christmas music" title="Play / pause Christmas chime">
           <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
           <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
@@ -353,6 +371,7 @@
         <button type="button" class="icon-btn" id="muteBtn" aria-label="Mute music" aria-pressed="false" title="Mute / unmute">
           <svg id="volIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="wave2" d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
         </button>
+        </div>
       </div>
     </div>
 
@@ -585,7 +604,7 @@
             Synthesized with the Web Audio API (no audio files).
          ========================================================= */
       var Music = (function () {
-        var ctx = null, master = null, playing = false, muted = false, timer = null, stopAt = Infinity;
+        var ctx = null, master = null, playing = false, muted = false, timer = null, stopAt = Infinity, presetName = "musicbox";
         // [midi note or null for rest, beats]
         var MELODY = [
           // We wish you a merry Christmas
@@ -599,6 +618,8 @@
           [72,1],[71,1],[70,1],[69,1],[67,1],[69,1],[70,1],[72,1]
         ];
         var BEAT = 0.42; // seconds per beat
+        var PRESETS = { musicbox:{ beat:.42, partials:[[1,1],[2.76,.35],[5.4,.12],[2,.15]], wave:"sine", volume:.22 }, bells:{ beat:.34, partials:[[1,1],[2,.5],[3,.28],[4.01,.16]], wave:"triangle", volume:.2 }, warm:{ beat:.5, partials:[[1,1],[1.5,.25],[2.01,.18],[3,.08]], wave:"sine", volume:.24 } };
+        function preset() { return PRESETS[presetName]; }
         var freq = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
 
         function ensureCtx() {
@@ -607,7 +628,7 @@
           if (!AC) return false;
           ctx = new AC();
           master = ctx.createGain();
-          master.gain.value = muted ? 0 : 0.22;
+          master.gain.value = muted ? 0 : preset().volume;
           var comp = ctx.createDynamicsCompressor ? ctx.createDynamicsCompressor() : null;
           if (comp) { master.connect(comp); comp.connect(ctx.destination); }
           else master.connect(ctx.destination);
@@ -616,17 +637,17 @@
 
         function chime(t, m, beats) {
           var f = freq(m);
-          var dur = Math.min(beats * BEAT, 1.6);
+          var dur = Math.min(beats * preset().beat, 1.8);
           var g = ctx.createGain();
           g.gain.setValueAtTime(0.0001, t);
           g.gain.exponentialRampToValueAtTime(0.6, t + 0.012);
           g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.4);
           g.connect(master);
           // Partials for a soft music-box / bell timbre
-          var partials = [[1, 1], [2.76, 0.35], [5.4, 0.12], [2, 0.15]];
+          var partials = preset().partials;
           partials.forEach(function (p) {
             var o = ctx.createOscillator();
-            o.type = p[1] > 0.5 ? "sine" : "sine";
+            o.type = preset().wave;
             o.frequency.value = f * p[0];
             var pg = ctx.createGain();
             pg.gain.value = p[1];
@@ -646,11 +667,11 @@
 
         function scheduleLoop(startTime) {
           var t = startTime, total = 0;
-          MELODY.forEach(function (n) { total += n[1] * BEAT; });
+          MELODY.forEach(function (n) { total += n[1] * preset().beat; });
           for (var rep = 0; rep < 2; rep++) {
             MELODY.forEach(function (n) {
               if (n[0]) chime(t, n[0], n[1]);
-              t += n[1] * BEAT;
+              t += n[1] * preset().beat;
             });
           }
           return t;
@@ -690,9 +711,15 @@
         function toggle() { playing ? pause() : play(); }
         // Try immediately on page load. Browsers may reject this until a user gesture.
         function autoplay() { if (!playing) play(); }
+        function setPreset(name) {
+          if (!PRESETS[name]) return;
+          presetName = name;
+          if (playing) { pause(); play(); }
+          else ui();
+        }
         function toggleMute() {
           muted = !muted;
-          if (master) master.gain.setTargetAtTime(muted ? 0 : 0.22, ctx.currentTime, 0.05);
+          if (master) master.gain.setTargetAtTime(muted ? 0 : preset().volume, ctx.currentTime, 0.05);
           ui();
         }
         function ui() {
@@ -711,11 +738,25 @@
             icon.appendChild(slash);
           } else if (!muted && slash) slash.remove();
         }
-        return { toggle: toggle, autoplay: autoplay, mute: toggleMute, isPlaying: function () { return playing; } };
+        return { toggle: toggle, autoplay: autoplay, mute: toggleMute, setPreset: setPreset, isPlaying: function () { return playing; } };
       })();
 
       $("musicBtn").addEventListener("click", function () { Music.toggle(); });
       $("muteBtn").addEventListener("click", function () { Music.mute(); });
+      $("themeSelect").addEventListener("change", function () {
+        document.body.classList.remove("theme-ruby", "theme-evergreen", "theme-arctic");
+        if (this.value !== "classic") document.body.classList.add("theme-" + this.value);
+        try { localStorage.setItem("leeTheme", this.value); } catch (e) {}
+      });
+      $("presetSelect").addEventListener("change", function () {
+        Music.setPreset(this.value);
+        try { localStorage.setItem("leePreset", this.value); } catch (e) {}
+      });
+      try {
+        var savedTheme = localStorage.getItem("leeTheme"), savedPreset = localStorage.getItem("leePreset");
+        if (savedTheme && $("themeSelect").querySelector("option[value=\"" + savedTheme + "\"]")) { $("themeSelect").value = savedTheme; $("themeSelect").dispatchEvent(new Event("change")); }
+        if (savedPreset && $("presetSelect").querySelector("option[value=\"" + savedPreset + "\"]")) { $("presetSelect").value = savedPreset; Music.setPreset(savedPreset); }
+      } catch (e) {}
 
       // Best-effort autoplay: if the browser blocks sound on load, the first
       // real interaction starts it without requiring a second music-button click.
