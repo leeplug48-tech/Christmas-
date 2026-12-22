@@ -336,6 +336,11 @@
 
     footer { text-align: center; margin-top: clamp(64px, 10vw, 110px); color: var(--muted); font-size: 0.95rem; }
     footer .ornament { margin-bottom: 16px; }
+    .powered-by { margin-top: 14px; color: var(--muted); font:600 .68rem var(--sans); letter-spacing:.08em; }
+    .powered-by a { color:var(--gold-light); text-decoration:none; border-bottom:1px solid var(--line); transition:color .2s, border-color .2s; }
+    .powered-by a:hover, .powered-by a:focus-visible { color:var(--cyan); border-color:var(--cyan); }
+    .personal-powered { display:none; }
+    body.personalized-only .personal-powered { display:block; position:relative; z-index:3; }
     footer .ornament::before, footer .ornament::after { width: min(64px, 12vw); }
 
     /* ===== Toast ===== */
@@ -434,6 +439,7 @@
             <button type="button" id="personalMusicBtn" aria-label="Play Christmas music">Play</button>
             <button type="button" id="personalMuteBtn" aria-label="Mute music" aria-pressed="false">Mute</button>
           </div>
+          <p class="powered-by personal-powered">Powered by <a href="https://app.leetec.online" target="_blank" rel="noopener noreferrer">LEE TECH</a></p>
           <button type="button" class="surprise-dismiss" id="spDismiss">Show the general greeting instead</button>
         </div>
       </div>
@@ -580,6 +586,7 @@
     <footer>
       <div class="ornament"><span>LEE TECH</span></div>
       <p>Merry Christmas &amp; Happy New Year, with gratitude.</p>
+      <p class="powered-by">Powered by <a href="https://app.leetec.online" target="_blank" rel="noopener noreferrer">LEE TECH</a></p>
     </footer>
   </div>
 
