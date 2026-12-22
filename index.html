@@ -167,6 +167,14 @@
     }
     .greeting em { font-style: italic; }
     .greeting-sub { color: var(--muted); font-style: italic; }
+    .countdown { margin: 24px auto 0; max-width: 520px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(5,10,26,.38); box-shadow: 0 12px 35px -24px var(--accent-glow); }
+    .countdown-label { color: var(--gold); font: 700 .64rem var(--sans); letter-spacing: .24em; text-transform: uppercase; }
+    .countdown-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+    .countdown-unit { min-width:0; padding:7px 4px 5px; border-radius:10px; background:rgba(255,255,255,.045); }
+    .countdown-value { display:block; color:var(--gold-light); font:700 clamp(1.2rem,4vw,1.8rem)/1 var(--sans); font-variant-numeric:tabular-nums; }
+    .countdown-unit small { color:var(--muted); font:600 .58rem var(--sans); letter-spacing:.12em; text-transform:uppercase; }
+    .countdown.done .countdown-label { color:var(--cyan); }
+    body.personalized-only .countdown { display:none; }
 
     /* ===== Surprise banner ===== */
     .surprise { margin-top: 34px; }
@@ -387,6 +395,15 @@
       </div>
       <h1 class="greeting">A Litany of <em>Gratitude</em></h1>
       <p class="greeting-sub">Merry Christmas &amp; Happy New Year from LEE TECH</p>
+      <div class="countdown" id="countdown" aria-label="Countdown to Christmas">
+        <div class="countdown-label" id="countdownLabel">Counting down to Christmas</div>
+        <div class="countdown-grid" aria-live="polite">
+          <div class="countdown-unit"><span class="countdown-value" id="cdDays">00</span><small>Days</small></div>
+          <div class="countdown-unit"><span class="countdown-value" id="cdHours">00</span><small>Hours</small></div>
+          <div class="countdown-unit"><span class="countdown-value" id="cdMinutes">00</span><small>Minutes</small></div>
+          <div class="countdown-unit"><span class="countdown-value" id="cdSeconds">00</span><small>Seconds</small></div>
+        </div>
+      </div>
 
       <!-- ===== Personalized surprise banner ===== -->
       <div class="surprise" id="surprise" hidden>
@@ -811,7 +828,34 @@
       });
 
       /* =========================================================
-         4. Personalized surprise banner (compact URL, no database)
+         4. Holiday countdown
+         ========================================================= */
+      (function startCountdown() {
+        var box = $("countdown"), label = $("countdownLabel");
+        if (!box) return;
+        var now = new Date(), year = now.getFullYear();
+        var target = new Date(year, 11, 25, 0, 0, 0);
+        if (target.getTime() <= now.getTime()) target = new Date(year + 1, 11, 25, 0, 0, 0);
+        var pad = function (n) { return String(Math.max(0, n)).padStart(2, "0"); };
+        function tick() {
+          var diff = target.getTime() - Date.now();
+          if (diff <= 0) {
+            box.classList.add("done"); label.textContent = "Merry Christmas from LEE TECH";
+            ["cdDays", "cdHours", "cdMinutes", "cdSeconds"].forEach(function (id) { $(id).textContent = "00"; });
+            return;
+          }
+          var seconds = Math.floor(diff / 1000);
+          $("cdDays").textContent = pad(Math.floor(seconds / 86400)); seconds %= 86400;
+          $("cdHours").textContent = pad(Math.floor(seconds / 3600)); seconds %= 3600;
+          $("cdMinutes").textContent = pad(Math.floor(seconds / 60));
+          $("cdSeconds").textContent = pad(seconds % 60);
+          window.setTimeout(tick, 1000);
+        }
+        tick();
+      })();
+
+      /* =========================================================
+         5. Personalized surprise banner (compact URL, no database)
          ========================================================= */
       var ROLES = {
         customer: "Our valued customer",
@@ -1080,6 +1124,7 @@
           f.p += 0.012; f.tw += 0.025; f.y += f.s; f.x += f.d + Math.sin(f.p) * 0.32;
           if (f.y > H + 6 || f.x < -10 || f.x > W + 10) { flakes[i] = flake(false); continue; }
           c.beginPath(); c.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          if (f.r > 2.25) { c.moveTo(f.x - f.r * 2, f.y); c.lineTo(f.x + f.r * 2, f.y); c.moveTo(f.x, f.y - f.r * 2); c.lineTo(f.x, f.y + f.r * 2); c.strokeStyle = "rgba(220,245,255,.32)"; c.lineWidth = .7; c.stroke(); }
           c.shadowBlur = f.r > 1.7 ? 8 : 3; c.shadowColor = "rgba(210,235,255,.9)";
           c.fillStyle = "rgba(255,248,230," + (f.a * (.82 + Math.sin(f.tw) * .18)) + ")"; c.fill(); c.shadowBlur = 0;
         }
