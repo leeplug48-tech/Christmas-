@@ -50,7 +50,10 @@ module.exports = async function handler(req, res) {
       const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
       const to = clean(body.to, 60);
       const slug = slugify(to);
-      const role = ["customer", "member", "friend", "family"].includes(body.role) ? body.role : "friend";
+      const allowedRoles = ["customer", "member", "friend", "family", "loved-one", "partner", "spouse", "parent", "child", "sibling", "colleague", "mentor", "neighbor", "supporter"];
+      const rawRole = clean(body.role, 40);
+      const requestedRole = rawRole.toLowerCase();
+      const role = requestedRole === "custom" ? "friend" : (allowedRoles.includes(requestedRole) ? requestedRole : (rawRole || "friend"));
       if (!to || !slug) return send(res, 400, { error: "Recipient name is required." });
       const greeting = {
         to,

@@ -251,6 +251,7 @@
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field.full { grid-column: 1 / -1; }
     .field label { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+    .role-custom-field { margin-top: 8px; }
     .field input, .field select, .field textarea {
       font: inherit; font-size: 1rem; color: var(--ivory);
       background: rgba(5, 10, 26, 0.6); border: 1px solid rgba(212, 175, 106, 0.25); border-radius: 3px;
@@ -551,7 +552,19 @@
               <option value="member">Group Member</option>
               <option value="friend">Friend</option>
               <option value="family">Family</option>
+              <option value="loved-one">Loved One</option>
+              <option value="partner">Partner</option>
+              <option value="spouse">Spouse</option>
+              <option value="parent">Parent</option>
+              <option value="child">Child</option>
+              <option value="sibling">Sibling</option>
+              <option value="colleague">Colleague</option>
+              <option value="mentor">Mentor</option>
+              <option value="neighbor">Neighbor</option>
+              <option value="supporter">Supporter</option>
+              <option value="custom">Custom relationship…</option>
             </select>
+            <input id="fCustomRole" class="role-custom-field" type="text" maxlength="40" placeholder="e.g. My favorite person" hidden />
           </div>
           <div class="field">
             <label for="fFrom">Your name (sender)</label>
@@ -911,8 +924,23 @@
         customer: "Our valued customer",
         member: "Our cherished group member",
         friend: "Our dear friend",
-        family: "Our beloved family member"
+        family: "Our beloved family member",
+        "loved-one": "Our beloved loved one",
+        partner: "Our wonderful partner",
+        spouse: "Our beloved spouse",
+        parent: "Our cherished parent",
+        child: "Our precious child",
+        sibling: "Our dear sibling",
+        colleague: "Our valued colleague",
+        mentor: "Our respected mentor",
+        neighbor: "Our kind neighbor",
+        supporter: "Our wonderful supporter"
       };
+      function roleLabel(role) {
+        role = clean(role, 40);
+        if (!role) return "A Christmas & New Year greeting just for you";
+        return (ROLES[role.toLowerCase()] || "Our " + role).replace(/^Our /, "");
+      }
       var params = new URLSearchParams(location.search);
       var pathParts = location.pathname.split("/").filter(Boolean);
       var shortNameRaw = pathParts.length && !/^index\.html?$/i.test(pathParts[pathParts.length - 1])
@@ -973,18 +1001,15 @@
         if (payload) { try { data = JSON.parse(payload) || {}; } catch (e) { data = {}; } }
         var to = clean(data.to || decodeParam(params.get("to"), 60) || shortName, 60);
         var from = clean(data.from || decodeParam(params.get("from"), 60) || decodeParam(params.get("f"), 60), 60);
-        var role = String(data.role || params.get("role") || params.get("r") || (shortName ? "friend" : "")).toLowerCase();
+        var role = clean(data.role || params.get("role") || params.get("r") || (shortName ? "friend" : ""), 40);
         var note = clean(data.note || decodeParam(params.get("note"), 280) || decodeParam(params.get("n"), 280), 280);
         if (shortName && !note) note = "Thank you for being part of our community this year.";
         if (!to && !from && !note) return;
-        if (!ROLES[role]) role = "";
         // Shared links are intentionally a private-looking personal card, not the full page.
         document.body.classList.add("personalized-only");
         celebratePersonalCard();
         $("spGreet").textContent = to ? ("Dear " + to + ",") : "Dear friend,";
-        $("spRole").textContent = role
-          ? ROLES[role].replace(/^Our /, "")
-          : "A Christmas & New Year greeting just for you";
+        $("spRole").textContent = roleLabel(role);
         if (note) { $("spNote").textContent = note; $("spNote").hidden = false; }
         if (from) { $("spFrom").querySelector("strong").textContent = from; $("spFrom").hidden = false; }
         $("surprise").hidden = false;
@@ -1001,7 +1026,7 @@
           document.body.classList.add("personalized-only");
           celebratePersonalCard();
           $("spGreet").textContent = "Dear " + clean(saved.to, 60) + ",";
-          $("spRole").textContent = (ROLES[saved.role] || "A Christmas & New Year greeting just for you").replace(/^Our /, "");
+          $("spRole").textContent = roleLabel(saved.role);
           if (saved.note) { $("spNote").textContent = clean(saved.note, 280); $("spNote").hidden = false; }
           if (saved.from) { $("spFrom").querySelector("strong").textContent = clean(saved.from, 60); $("spFrom").hidden = false; }
           $("surprise").hidden = false;
@@ -1019,15 +1044,24 @@
       /* =========================================================
          5. Surprise link builder
          ========================================================= */
-      var form = $("surpriseForm"), fTo = $("fTo"), fRole = $("fRole"), fFrom = $("fFrom"),
+      var form = $("surpriseForm"), fTo = $("fTo"), fRole = $("fRole"), fCustomRole = $("fCustomRole"), fFrom = $("fFrom"),
           fNote = $("fNote"), fLength = $("fLength"), linkOut = $("linkOut"),
           shareBtn = $("shareBtn"), copyBtn = $("copyBtn"), noteCount = $("noteCount");
       var builtUrl = "";
       // Always generate from the site root, even when the visitor is on /index.html or /Aisha.
       var baseUrl = location.origin + location.pathname.replace(/\/[^\/]*$/, "/");
 
+      function selectedRole() {
+        if (fRole.value === "custom") return clean(fCustomRole.value, 40) || "friend";
+        return fRole.value;
+      }
+      function toggleCustomRole() {
+        var custom = fRole.value === "custom";
+        fCustomRole.hidden = !custom;
+        if (custom) fCustomRole.focus();
+      }
       function formData() {
-        return { to: fTo.value.trim().slice(0, 60), from: fFrom.value.trim().slice(0, 60), role: fRole.value, note: fNote.value.trim().slice(0, 280) };
+        return { to: fTo.value.trim().slice(0, 60), from: fFrom.value.trim().slice(0, 60), role: selectedRole(), note: fNote.value.trim().slice(0, 280) };
       }
       function slugFor(value) { return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50); }
       function shortCandidateUrl(data) {
@@ -1066,7 +1100,8 @@
         shareBtn.disabled = copyBtn.disabled = !url;
         return url;
       }
-      [fTo, fFrom, fNote, fRole].forEach(function (el) { el.addEventListener("input", refresh); el.addEventListener("change", refresh); });
+      [fTo, fFrom, fNote, fRole, fCustomRole].forEach(function (el) { el.addEventListener("input", refresh); el.addEventListener("change", refresh); });
+      fRole.addEventListener("change", function () { toggleCustomRole(); refresh(); });
 
       fLength.addEventListener("change", function () {
         if (fLength.value) { fNote.value = fLength.options[fLength.selectedIndex].text; refresh(); fNote.focus(); }
@@ -1118,7 +1153,7 @@
           var n = document.createElement("div"); n.className = "ri-name";
           n.textContent = item.to + (item.from ? "  ←  from " + item.from : "");
           var m = document.createElement("div"); m.className = "ri-meta";
-          m.textContent = (ROLES[item.role] || "Surprise") + " · " + timeAgo(item.ts);
+          m.textContent = roleLabel(item.role) + " · " + timeAgo(item.ts);
           main.appendChild(n); main.appendChild(m);
           var btn = document.createElement("button");
           btn.type = "button"; btn.className = "btn btn-ghost btn-small"; btn.textContent = "Copy again";
@@ -1132,7 +1167,7 @@
       function addRecent(url) {
         var list = readRecent().filter(function (x) { return x.url !== url; });
         list.unshift({
-          to: clean(fTo.value, 60), from: clean(fFrom.value, 60), role: fRole.value,
+          to: clean(fTo.value, 60), from: clean(fFrom.value, 60), role: selectedRole(),
           note: clean(fNote.value, 280), url: url, ts: Date.now()
         });
         writeRecent(list);
