@@ -1095,6 +1095,11 @@
         }
         return clean(v, max);
       }
+      function personalPageTitle(to, from) {
+        var recipient = clean(to, 60);
+        var sender = clean(from, 60) || "LEE TECH";
+        return (recipient ? recipient + ", " : "") + "a surprise from " + sender + " | LEE TECH";
+      }
 
       function celebratePersonalCard() {
         var box = $("surprise").querySelector(".surprise-box");
@@ -1132,7 +1137,7 @@
         if (note) { $("spNote").textContent = note; $("spNote").hidden = false; }
         if (from) { $("spFrom").querySelector("strong").textContent = from; $("spFrom").hidden = false; }
         $("surprise").hidden = false;
-        document.title = (to ? to + ", " : "") + "a surprise from LEE TECH | Litany of Gratitude";
+        document.title = personalPageTitle(to, from);
       })();
 
       // A short /name route first tries MongoDB. Encoded and legacy links remain
@@ -1149,7 +1154,7 @@
           if (saved.note) { $("spNote").textContent = clean(saved.note, 280); $("spNote").hidden = false; }
           if (saved.from) { $("spFrom").querySelector("strong").textContent = clean(saved.from, 60); $("spFrom").hidden = false; }
           $("surprise").hidden = false;
-          document.title = clean(saved.to, 60) + ", a surprise from LEE TECH | Litany of Gratitude";
+          document.title = personalPageTitle(saved.to, saved.from);
         }).catch(function () {});
       }
 
