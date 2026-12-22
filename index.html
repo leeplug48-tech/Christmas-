@@ -883,6 +883,7 @@
         document.body.classList.remove("theme-ruby", "theme-evergreen", "theme-arctic", "theme-newyear", "theme-valentine");
         if (this.value !== "classic") document.body.classList.add("theme-" + this.value);
         try { localStorage.setItem("leeTheme", this.value); } catch (e) {}
+        if (typeof updatePageTitle === "function") updatePageTitle();
       });
       $("presetSelect").addEventListener("change", function () {
         Music.setPreset(this.value);
@@ -1213,6 +1214,19 @@
         return slug ? baseUrl + slug + (query.length ? "?" + query.join("&") : "") : baseUrl;
       }
       function buildUrl() { return shortCandidateUrl(formData()); }
+      function updatePageTitle() {
+        if (document.body.classList.contains("personalized-only")) return;
+        if (typeof fTo === "undefined" || typeof fHoliday === "undefined") return;
+        var name = clean(fTo.value, 60);
+        var holidayNames = { christmas: "Christmas", newyear: "New Year", valentine: "Valentine's Day" };
+        var themeNames = { classic: "Classic Gold", ruby: "Ruby Noel", evergreen: "Evergreen", arctic: "Arctic Cyan", newyear: "New Year Glow", valentine: "Valentine Rose" };
+        var holiday = holidayNames[fHoliday.value] || "Christmas";
+        var theme = themeNames[$("themeSelect").value] || "";
+        if (name) document.title = name + "'s " + holiday + " greeting | LEE TECH";
+        else if (holiday !== "Christmas") document.title = holiday + " greetings | LEE TECH";
+        else if (theme !== "Classic Gold") document.title = theme + " | LEE TECH";
+        else document.title = "LEE TECH | Litany of Gratitude";
+      }
       function storeGreeting() {
         var data = formData();
         if (!data.to) return Promise.reject(new Error("Recipient name is required"));
@@ -1233,6 +1247,7 @@
         linkOut.textContent = url || "Type a recipient's name above to create a personal link…";
         linkOut.style.color = url ? "" : "";
         shareBtn.disabled = copyBtn.disabled = !url;
+        updatePageTitle();
         return url;
       }
       [fTo, fFrom, fNote, fRole, fCustomRole, fHoliday].forEach(function (el) { el.addEventListener("input", refresh); el.addEventListener("change", refresh); });
