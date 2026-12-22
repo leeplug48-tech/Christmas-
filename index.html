@@ -170,6 +170,18 @@
     }
     .greeting em { font-style: italic; }
     .greeting-sub { color: var(--muted); font-style: italic; }
+    .holiday-mascot { position:relative; width:82px; height:76px; margin:18px auto -2px; filter:drop-shadow(0 8px 12px rgba(0,0,0,.35)); animation:mascotBob 3.8s ease-in-out infinite; }
+    .mascot-head, .mascot-body { position:absolute; left:50%; transform:translateX(-50%); border:2px solid rgba(212,175,106,.55); background:linear-gradient(145deg,#fffefa,#dce8f2); }
+    .mascot-head { top:12px; width:38px; height:32px; border-radius:50%; z-index:2; }
+    .mascot-body { bottom:0; width:58px; height:42px; border-radius:50% 50% 44% 44%; }
+    .mascot-head::before { content:"•  •"; position:absolute; left:7px; top:7px; color:#17244d; font:700 12px/1 var(--sans); letter-spacing:3px; }
+    .mascot-head::after { content:""; position:absolute; left:18px; top:17px; width:8px; height:5px; border-radius:50%; background:#ef8b4f; }
+    .mascot-hat { position:absolute; z-index:3; left:23px; top:1px; width:37px; height:14px; border-radius:18px 18px 3px 3px; background:var(--gold-deep); transform:rotate(-5deg); }
+    .mascot-hat::after { content:""; position:absolute; right:-4px; top:-5px; width:9px; height:9px; border-radius:50%; background:#fff; box-shadow:0 0 6px #fff; }
+    .mascot-scarf { position:absolute; z-index:3; left:23px; top:38px; width:37px; height:7px; border-radius:4px; background:var(--gold); transform:rotate(-2deg); }
+    .mascot-arm { position:absolute; top:49px; width:25px; height:3px; background:#9b633d; transform-origin:center; }
+    .mascot-arm.left { left:0; transform:rotate(24deg); animation:armWave 2.8s ease-in-out infinite; }
+    .mascot-arm.right { right:0; transform:rotate(-24deg); }
     .countdown { margin: 24px auto 0; max-width: 520px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(5,10,26,.38); box-shadow: 0 12px 35px -24px var(--accent-glow); animation: countdownFloat 6s ease-in-out infinite; }
     .countdown-label { color: var(--gold); font: 700 .64rem var(--sans); letter-spacing: .24em; text-transform: uppercase; }
     .countdown-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
@@ -366,6 +378,8 @@
     @keyframes numberPulse { 0%,100% { opacity:.82; transform:scale(1); } 50% { opacity:1; transform:scale(1.06); text-shadow:0 0 14px var(--accent-glow); } }
     @keyframes diamondTwinkle { 0%,100% { transform:rotate(45deg) scale(1); } 50% { transform:rotate(45deg) scale(1.22); box-shadow:0 0 20px var(--gold); } }
     @keyframes buttonBreath { 0%,100% { box-shadow:0 10px 30px -12px rgba(212,175,106,.8); } 50% { box-shadow:0 14px 38px -10px rgba(212,175,106,1); } }
+    @keyframes mascotBob { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-6px) rotate(1deg); } }
+    @keyframes armWave { 0%,100% { transform:rotate(24deg); } 50% { transform:rotate(48deg); } }
 
     footer { text-align: center; margin-top: clamp(64px, 10vw, 110px); color: var(--muted); font-size: 0.95rem; }
     footer .ornament { margin-bottom: 16px; }
@@ -449,6 +463,10 @@
       </div>
       <h1 class="greeting">A Litany of <em>Gratitude</em></h1>
       <p class="greeting-sub">Merry Christmas &amp; Happy New Year from LEE TECH</p>
+      <div class="holiday-mascot" aria-hidden="true">
+        <span class="mascot-hat"></span><span class="mascot-head"></span><span class="mascot-scarf"></span>
+        <span class="mascot-body"></span><span class="mascot-arm left"></span><span class="mascot-arm right"></span>
+      </div>
       <div class="countdown" id="countdown" aria-label="Countdown to Christmas">
         <div class="countdown-label" id="countdownLabel">Counting down to Christmas</div>
         <div class="countdown-grid" aria-live="polite">
