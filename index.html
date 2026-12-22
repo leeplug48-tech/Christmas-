@@ -329,9 +329,13 @@
     body.personalized-only .surprise-box > .surprise-from,
     body.personalized-only .surprise-box > .personal-audio { animation:personalTextIn .8s 1s both; }
     .personal-footer-card { display:none; }
-    body.personalized-only .personal-footer-card { display:block; position:relative; margin:18px auto 0; padding:15px 20px 16px; max-width:360px; border:1px solid rgba(212,175,106,.34); border-radius:999px; background:rgba(10,17,40,.78); box-shadow:0 14px 30px -22px var(--gold), inset 0 0 18px rgba(212,175,106,.06); text-align:center; animation:footerCardIn .9s 1.25s both, footerGlow 4s ease-in-out 2.1s infinite alternate; }
+    body.personalized-only .personal-footer-card { display:block; position:relative; margin:18px auto 0; padding:18px 30px 16px; max-width:360px; border:1px solid rgba(212,175,106,.34); border-radius:18px; background:rgba(10,17,40,.78); box-shadow:0 14px 30px -22px var(--gold), inset 0 0 18px rgba(212,175,106,.06); text-align:center; animation:footerCardIn .9s 1.25s both, footerGlow 4s ease-in-out 2.1s infinite alternate; }
     body.personalized-only .personal-footer-card::before { content:"✦"; position:absolute; left:16px; top:50%; color:var(--gold-light); transform:translateY(-50%); animation:sparklePulse 2.4s ease-in-out infinite; }
     body.personalized-only .personal-footer-card::after { content:"✦"; position:absolute; right:16px; top:50%; color:var(--cyan); transform:translateY(-50%); animation:sparklePulse 2.4s .8s ease-in-out infinite; }
+    .recipient-create { display:none; }
+    body.personalized-only .recipient-create { display:inline-flex; align-items:center; justify-content:center; margin-top:0; padding:9px 15px; border:1px solid rgba(60,200,255,.42); border-radius:999px; color:var(--ivory); background:rgba(60,200,255,.08); font:600 .68rem var(--sans); letter-spacing:.05em; text-decoration:none; transition:transform .2s, background .2s, border-color .2s; }
+    body.personalized-only .recipient-create:hover, body.personalized-only .recipient-create:focus-visible { transform:translateY(-2px); background:rgba(60,200,255,.16); border-color:var(--cyan); outline:none; }
+    body.personalized-only .personal-footer-card .powered-by { margin:12px 0 0; }
     .personal-audio { display:none; align-items:center; justify-content:center; gap:8px; margin-top:22px; font:600 .7rem var(--sans); color:var(--muted); }
     .personal-audio button { border:1px solid var(--line); border-radius:999px; padding:7px 12px; color:var(--gold-light); background:rgba(255,255,255,.06); cursor:pointer; font:inherit; transition:background .2s, transform .2s; }
     .personal-audio button:hover { background:rgba(255,255,255,.14); transform:translateY(-1px); }
@@ -456,7 +460,8 @@
           </div>
           <button type="button" class="surprise-dismiss" id="spDismiss">Show the general greeting instead</button>
         </div>
-        <div class="personal-footer-card" aria-label="LEE TECH attribution">
+        <div class="personal-footer-card" aria-label="Create your own greeting and LEE TECH attribution">
+          <a class="recipient-create" href="/">Create your own greeting</a>
           <p class="powered-by personal-powered">Powered by <a href="https://app.leetec.online" target="_blank" rel="noopener noreferrer">LEE TECH</a></p>
         </div>
       </div>
