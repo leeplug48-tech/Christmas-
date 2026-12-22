@@ -321,6 +321,11 @@
     body.personalized-only .surprise-box::after { content:"✦  ❄  ✦"; position:absolute; top:18px; right:22px; color:var(--gold-light); opacity:.5; letter-spacing:.8em; font-size:.72rem; animation:sparklePulse 2.8s ease-in-out infinite; }
     .personal-sparkle { position:absolute; z-index:2; width:6px; height:6px; border-radius:50%; pointer-events:none; background:var(--sparkle-color,var(--gold-light)); box-shadow:0 0 9px 2px var(--sparkle-color,var(--gold-light)); animation:floatSparkle 4.8s ease-in-out var(--sparkle-delay,0s) infinite; }
     body.personalized-only .surprise-box > *:not(.personal-sparkle) { position:relative; z-index:3; }
+    .personal-audio { display:none; align-items:center; justify-content:center; gap:8px; margin-top:22px; font:600 .7rem var(--sans); color:var(--muted); }
+    .personal-audio button { border:1px solid var(--line); border-radius:999px; padding:7px 12px; color:var(--gold-light); background:rgba(255,255,255,.06); cursor:pointer; font:inherit; transition:background .2s, transform .2s; }
+    .personal-audio button:hover { background:rgba(255,255,255,.14); transform:translateY(-1px); }
+    .personal-audio button:focus-visible { outline:2px solid var(--gold-light); outline-offset:2px; }
+    body.personalized-only .personal-audio { display:flex; }
     body.personalized-only .surprise-dismiss { display: none; }
     @keyframes personalAurora { from { transform:translate3d(-2%,-1%,0) scale(1); opacity:.65; } to { transform:translate3d(2%,2%,0) scale(1.08); opacity:1; } }
     @keyframes personalCardIn { from { opacity:0; transform:translateY(34px) scale(.91) rotateX(8deg); filter:blur(8px); } to { opacity:1; transform:none; filter:none; } }
@@ -424,6 +429,11 @@
           <p class="surprise-role" id="spRole"></p>
           <p class="surprise-note" id="spNote" hidden></p>
           <p class="surprise-from" id="spFrom" hidden>With gratitude, <strong></strong></p>
+          <div class="personal-audio" aria-label="Greeting music controls">
+            <span id="personalAudioStatus">Christmas music</span>
+            <button type="button" id="personalMusicBtn" aria-label="Play Christmas music">Play</button>
+            <button type="button" id="personalMuteBtn" aria-label="Mute music" aria-pressed="false">Mute</button>
+          </div>
           <button type="button" class="surprise-dismiss" id="spDismiss">Show the general greeting instead</button>
         </div>
       </div>
@@ -780,12 +790,16 @@
         }
         function ui() {
           var b = $("musicBtn"), m = $("muteBtn"), icon = $("volIcon"), status = $("audioStatus");
+          var pb = $("personalMusicBtn"), pm = $("personalMuteBtn"), ps = $("personalAudioStatus");
           b.classList.toggle("paused", !playing);
           b.classList.toggle("playing", playing);
           b.setAttribute("aria-label", playing ? "Pause Christmas music" : "Play Christmas music");
           if (status) { status.textContent = muted ? "Music muted" : (playing ? "Playing · Christmas Medley" : "Tap to hear"); status.classList.toggle("ready", !playing || muted); }
           m.setAttribute("aria-pressed", muted ? "true" : "false");
           m.setAttribute("aria-label", muted ? "Unmute music" : "Mute music");
+          if (pb) { pb.textContent = playing ? "Pause" : "Play"; pb.setAttribute("aria-label", playing ? "Pause Christmas music" : "Play Christmas music"); }
+          if (pm) { pm.textContent = muted ? "Unmute" : "Mute"; pm.setAttribute("aria-pressed", muted ? "true" : "false"); pm.setAttribute("aria-label", muted ? "Unmute music" : "Mute music"); }
+          if (ps) ps.textContent = muted ? "Music muted" : (playing ? "Christmas medley" : "Tap to hear");
           icon.querySelectorAll(".wave, .wave2").forEach(function (w) { w.style.display = muted ? "none" : ""; });
           var slash = icon.querySelector(".slash");
           if (muted && !slash) {
@@ -800,6 +814,8 @@
 
       $("musicBtn").addEventListener("click", function () { Music.toggle(); });
       $("muteBtn").addEventListener("click", function () { Music.mute(); });
+      $("personalMusicBtn").addEventListener("click", function () { Music.toggle(); });
+      $("personalMuteBtn").addEventListener("click", function () { Music.mute(); });
       $("themeSelect").addEventListener("change", function () {
         document.body.classList.remove("theme-ruby", "theme-evergreen", "theme-arctic");
         if (this.value !== "classic") document.body.classList.add("theme-" + this.value);
