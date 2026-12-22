@@ -1,6 +1,6 @@
 # LEE TECH | Litany of Gratitude
 
-A festive LEE TECH Christmas and New Year greeting site with short personalized links, synthesized Web Audio music, themes, snowfall, and database-backed surprise greetings.
+A festive LEE TECH Christmas and New Year greeting site with short personalized links, synthesized Web Audio Christmas medley, themes, snowfall, and database-backed surprise greetings.
 
 ## Deploy on Vercel
 
@@ -21,6 +21,10 @@ The MongoDB integration should provide the connection string. Never put the Mong
 - `favicon.svg`: branded browser icon
 - `og-image.png`: 1200×630 social preview image
 - `vercel.json`: short-route rewrite so `/Aisha` loads the frontend
+
+## Christmas audio
+
+The site synthesizes a continuous three-song medley in the browser using Web Audio only: **We Wish You a Merry Christmas**, **Jingle Bells**, and **Silent Night**. It starts automatically where permitted and starts on the first tap or other browser-approved interaction when autoplay is blocked. Music Box, Bell Choir, and Warm Chimes presets remain available.
 
 ## Personalized greetings
 

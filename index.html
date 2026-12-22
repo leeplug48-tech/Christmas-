@@ -611,16 +611,30 @@
       var Music = (function () {
         var ctx = null, master = null, playing = false, muted = false, timer = null, stopAt = Infinity, presetName = "musicbox";
         // [midi note or null for rest, beats]
-        var MELODY = [
-          // We wish you a merry Christmas
-          [67,1],[72,1],[72,1],[72,1.5],[74,0.5],[72,1],[71,1],[69,3],
-          [70,1],[70,1],[69,1],[67,1.5],[69,0.5],[70,1],[71,1],[72,3],
-          [67,1],[72,1],[72,1],[72,1.5],[74,0.5],[72,1],[71,1],[69,3],
-          [67,1],[67,1],[72,1],[70,1.5],[72,0.5],[71,1],[69,1],[67,3],
-          // We wish you a merry Christmas, and a happy New Year
-          [72,1],[72,1],[72,1],[71,1],[71,1],[72,1],[71,1],[69,1],
-          [70,1],[70,1],[70,1],[69,1],[67,1],[67,1],[69,1],[72,1],
-          [72,1],[71,1],[70,1],[69,1],[67,1],[69,1],[70,1],[72,1]
+        var SONGS = [
+          { name: "We Wish You a Merry Christmas", melody: [
+            [67,1],[72,1],[72,1],[72,1.5],[74,.5],[72,1],[71,1],[69,3],
+            [70,1],[70,1],[69,1],[67,1.5],[69,.5],[70,1],[71,1],[72,3],
+            [67,1],[72,1],[72,1],[72,1.5],[74,.5],[72,1],[71,1],[69,3],
+            [67,1],[67,1],[72,1],[70,1.5],[72,.5],[71,1],[69,1],[67,3],
+            [72,1],[72,1],[72,1],[71,1],[71,1],[72,1],[71,1],[69,1],
+            [70,1],[70,1],[70,1],[69,1],[67,1],[67,1],[69,1],[72,1],
+            [72,1],[71,1],[70,1],[69,1],[67,1],[69,1],[70,1],[72,1]
+          ]},
+          { name: "Jingle Bells", melody: [
+            [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],
+            [65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],
+            [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],
+            [65,1],[65,1],[65,1],[65,1],[65,1],[64,1],[64,1],[64,.5],[64,.5],[67,1],[67,1],[65,1],[62,1],[60,4]
+          ]},
+          { name: "Silent Night", melody: [
+            [67,1.5],[69,.5],[67,1],[64,2],[67,1.5],[69,.5],[67,1],[64,2],
+            [74,1],[74,1],[71,2],[72,1],[72,1],[67,2],
+            [69,1],[69,1],[72,1.5],[71,.5],[69,1],[67,2],
+            [69,1],[69,1],[72,1.5],[71,.5],[69,1],[67,2],
+            [74,1],[74,1],[77,2],[74,1],[72,1],[69,2],
+            [67,1],[67,1],[64,2],[67,1],[69,1],[67,2]
+          ]}
         ];
         var BEAT = 0.42; // seconds per beat
         var PRESETS = { musicbox:{ beat:.42, partials:[[1,1],[2.76,.35],[5.4,.12],[2,.15]], wave:"sine", volume:.22 }, bells:{ beat:.34, partials:[[1,1],[2,.5],[3,.28],[4.01,.16]], wave:"triangle", volume:.2 }, warm:{ beat:.5, partials:[[1,1],[1.5,.25],[2.01,.18],[3,.08]], wave:"sine", volume:.24 } };
@@ -671,14 +685,15 @@
         }
 
         function scheduleLoop(startTime) {
-          var t = startTime, total = 0;
-          MELODY.forEach(function (n) { total += n[1] * preset().beat; });
-          for (var rep = 0; rep < 2; rep++) {
-            MELODY.forEach(function (n) {
+          var t = startTime;
+          SONGS.forEach(function (song) {
+            song.melody.forEach(function (n) {
               if (n[0]) chime(t, n[0], n[1]);
               t += n[1] * preset().beat;
             });
-          }
+            // A brief musical breath between songs in the medley.
+            t += 0.75 * preset().beat;
+          });
           return t;
         }
 
@@ -740,7 +755,7 @@
           b.classList.toggle("paused", !playing);
           b.classList.toggle("playing", playing);
           b.setAttribute("aria-label", playing ? "Pause Christmas music" : "Play Christmas music");
-          if (status) { status.textContent = muted ? "Music muted" : (playing ? "Playing · " + (presetName === "bells" ? "Bell Choir" : presetName === "warm" ? "Warm Chimes" : "Music Box") : "Tap to hear"); status.classList.toggle("ready", !playing || muted); }
+          if (status) { status.textContent = muted ? "Music muted" : (playing ? "Playing · Christmas Medley" : "Tap to hear"); status.classList.toggle("ready", !playing || muted); }
           m.setAttribute("aria-pressed", muted ? "true" : "false");
           m.setAttribute("aria-label", muted ? "Unmute music" : "Mute music");
           icon.querySelectorAll(".wave, .wave2").forEach(function (w) { w.style.display = muted ? "none" : ""; });
