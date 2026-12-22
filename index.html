@@ -139,6 +139,9 @@
     .theme-select:focus-visible, .preset-select:focus-visible { outline:2px solid var(--gold-light); outline-offset:2px; }
     .theme-select option, .preset-select option { background:var(--navy-800); color:var(--ivory); }
     .audio-ctrl { display:flex; align-items:center; gap:7px; }
+    .audio-status { color:var(--muted); font:600 .65rem var(--sans); letter-spacing:.04em; white-space:nowrap; }
+    .audio-status.ready { color:var(--gold-light); }
+    @media (max-width: 620px) { .audio-status { display:none; } }
 
     /* ===== Ornament ===== */
     .ornament { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--gold); }
@@ -364,6 +367,7 @@
           <option value="musicbox">Music Box</option><option value="bells">Bell Choir</option><option value="warm">Warm Chimes</option>
         </select>
         <div class="audio-ctrl">
+        <span class="audio-status ready" id="audioStatus" role="status" aria-live="polite">Tap to hear</span>
         <button type="button" class="icon-btn paused" id="musicBtn" aria-label="Play Christmas music" title="Play / pause Christmas chime">
           <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
           <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
@@ -731,10 +735,11 @@
           ui();
         }
         function ui() {
-          var b = $("musicBtn"), m = $("muteBtn"), icon = $("volIcon");
+          var b = $("musicBtn"), m = $("muteBtn"), icon = $("volIcon"), status = $("audioStatus");
           b.classList.toggle("paused", !playing);
           b.classList.toggle("playing", playing);
           b.setAttribute("aria-label", playing ? "Pause Christmas music" : "Play Christmas music");
+          if (status) { status.textContent = muted ? "Music muted" : (playing ? "Playing · " + (presetName === "bells" ? "Bell Choir" : presetName === "warm" ? "Warm Chimes" : "Music Box") : "Tap to hear"); status.classList.toggle("ready", !playing || muted); }
           m.setAttribute("aria-pressed", muted ? "true" : "false");
           m.setAttribute("aria-label", muted ? "Unmute music" : "Mute music");
           icon.querySelectorAll(".wave, .wave2").forEach(function (w) { w.style.display = muted ? "none" : ""; });
@@ -771,15 +776,15 @@
       var autoplayFallback = function (event) {
         // Do not start and immediately pause when the user intentionally clicks
         // the play/pause button; its own click handler should control playback.
-        if (event && event.target && event.target.closest && event.target.closest("#musicBtn")) return;
+        if (event && event.target && event.target.closest && event.target.closest("#musicBtn, #muteBtn")) return;
         Music.autoplay();
         if (Music.isPlaying()) {
-          ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (eventName) {
+          ["pointerdown", "keydown", "touchstart"].forEach(function (eventName) {
             window.removeEventListener(eventName, autoplayFallback, { capture: true });
           });
         }
       };
-      ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (eventName) {
+      ["pointerdown", "keydown", "touchstart"].forEach(function (eventName) {
         window.addEventListener(eventName, autoplayFallback, { capture: true, passive: true });
       });
       window.setTimeout(function () { Music.autoplay(); }, 180);
