@@ -523,7 +523,7 @@
           <button type="submit" class="btn btn-primary" id="shareBtn" disabled>Share as a Surprise</button>
           <button type="button" class="btn btn-ghost" id="copyBtn" disabled>Copy Link</button>
         </div>
-        <p class="recent-note" style="margin-top:12px;font-family:var(--sans);font-size:.78rem;color:var(--muted)">Short-link mode: it looks like <strong>your-domain.vercel.app/lee</strong>. Optional sender and note details travel privately inside the link itself—there is no database or backend.</p>
+        <p class="recent-note" style="margin-top:12px;font-family:var(--sans);font-size:.78rem;color:var(--muted)">Short-link mode: it looks like <strong>your-domain.vercel.app/lee</strong>. Greetings are stored securely in MongoDB Atlas; if storage is temporarily unavailable, the link automatically falls back to a self-contained Base64-encoded payload.</p>
       </form>
 
       <!-- ===== Recent surprises ===== -->
@@ -864,6 +864,23 @@
         document.title = (to ? to + ", " : "") + "a surprise from LEE TECH | Litany of Gratitude";
       })();
 
+      // A short /name route first tries MongoDB. Encoded and legacy links remain
+      // fully compatible if the API is unavailable or the greeting is older.
+      if (shortNameRaw && !params.get("s") && !params.get("to")) {
+        fetch("/api/greetings?slug=" + encodeURIComponent(shortNameRaw)).then(function (response) {
+          return response.ok ? response.json() : null;
+        }).then(function (saved) {
+          if (!saved) return;
+          document.body.classList.add("personalized-only");
+          $("spGreet").textContent = "Dear " + clean(saved.to, 60) + ",";
+          $("spRole").textContent = (ROLES[saved.role] || "A Christmas & New Year greeting just for you").replace(/^Our /, "");
+          if (saved.note) { $("spNote").textContent = clean(saved.note, 280); $("spNote").hidden = false; }
+          if (saved.from) { $("spFrom").querySelector("strong").textContent = clean(saved.from, 60); $("spFrom").hidden = false; }
+          $("surprise").hidden = false;
+          document.title = clean(saved.to, 60) + ", a surprise from LEE TECH | Litany of Gratitude";
+        }).catch(function () {});
+      }
+
       $("spDismiss").addEventListener("click", function () {
         $("surprise").hidden = true;
         document.body.classList.remove("personalized-only");
@@ -881,25 +898,25 @@
       // Always generate from the site root, even when the visitor is on /index.html or /Aisha.
       var baseUrl = location.origin + location.pathname.replace(/\/[^\/]*$/, "/");
 
-      function buildUrl() {
-        var data = {
-          to: fTo.value.trim().slice(0, 60),
-          from: fFrom.value.trim().slice(0, 60),
-          role: fRole.value,
-          note: fNote.value.trim().slice(0, 280)
-        };
+      function formData() {
+        return { to: fTo.value.trim().slice(0, 60), from: fFrom.value.trim().slice(0, 60), role: fRole.value, note: fNote.value.trim().slice(0, 280) };
+      }
+      function slugFor(value) { return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50); }
+      function fallbackUrl(data) {
         if (!data.to) return "";
-        // Keep the memorable /recipient-name route while carrying optional
-        // sender and note data directly in the URL. No database is required.
-        var slug = data.to.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        if (slug) {
-          var query = [];
-          if (data.role !== "friend") query.push("r=" + encodeURIComponent(data.role));
-          if (data.from) query.push("f=" + encodeURIComponent("b64~" + encodeBase64Url(data.from)));
-          if (data.note) query.push("n=" + encodeURIComponent("b64~" + encodeBase64Url(data.note)));
-          return baseUrl + slug + (query.length ? "?" + query.join("&") : "");
-        }
-        return baseUrl;
+        var slug = slugFor(data.to), query = [];
+        if (data.role !== "friend") query.push("r=" + encodeURIComponent(data.role));
+        if (data.from) query.push("f=" + encodeURIComponent("b64~" + encodeBase64Url(data.from)));
+        if (data.note) query.push("n=" + encodeURIComponent("b64~" + encodeBase64Url(data.note)));
+        return slug ? baseUrl + slug + (query.length ? "?" + query.join("&") : "") : baseUrl;
+      }
+      function buildUrl() { return fallbackUrl(formData()); }
+      function storeGreeting() {
+        var data = formData();
+        if (!data.to) return Promise.reject(new Error("Recipient name is required"));
+        return fetch("/api/greetings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+          .then(function (response) { if (!response.ok) throw new Error("Storage unavailable"); return response.json(); })
+          .then(function (result) { return location.origin + "/" + result.slug; });
       }
 
       function refresh() {
@@ -988,35 +1005,29 @@
         writeRecent([]); renderRecent(); toast("Recent list cleared from this browser.");
       });
 
+      function getShareUrl() {
+        return storeGreeting().catch(function () {
+          toast("Database unavailable; using a secure database-free link instead.");
+          return fallbackUrl(formData());
+        });
+      }
       form.addEventListener("submit", function (e) {
         e.preventDefault();
-        var url = refresh();
-        if (!url) { fTo.focus(); toast("Please enter the recipient's name first."); return; }
+        if (!fTo.value.trim()) { fTo.focus(); toast("Please enter the recipient's name first."); return; }
         var to = fTo.value.trim(), from = fFrom.value.trim();
-        var shareData = {
-          title: "A surprise from LEE TECH",
-          text: (from ? from + " has" : "We have") + " sent you a Christmas & New Year wish, " + to + ". Open it here:",
-          url: url
-        };
-        if (navigator.share) {
-          navigator.share(shareData).then(function () {
-            addRecent(url); toast("Surprise sent! Link saved on this device.");
-          }, function (err) {
+        getShareUrl().then(function (url) {
+          var shareData = { title: "A surprise from LEE TECH", text: (from ? from + " has" : "We have") + " sent you a Christmas & New Year wish, " + to + ". Open it here:", url: url };
+          if (navigator.share) navigator.share(shareData).then(function () { addRecent(url); toast("Surprise sent! Link saved on this device."); }, function (err) {
             if (err && err.name === "AbortError") return;
-            copyText(url).then(function () { addRecent(url); toast("Sharing isn't available, so the link was copied. Send it as a surprise!"); },
-              function () { toast("Couldn't copy automatically. Please copy the link manually."); });
+            copyText(url).then(function () { addRecent(url); toast("Sharing isn't available, so the link was copied."); }, function () { toast("Couldn't copy automatically. Please copy the link manually."); });
           });
-        } else {
-          copyText(url).then(function () { addRecent(url); toast("Link copied. Send it as a surprise!"); },
-            function () { toast("Couldn't copy automatically. Please copy the link manually."); });
-        }
+          else copyText(url).then(function () { addRecent(url); toast("Link copied. Send it as a surprise!"); }, function () { toast("Couldn't copy automatically. Please copy the link manually."); });
+        });
       });
 
       copyBtn.addEventListener("click", function () {
-        var url = refresh();
-        if (!url) return;
-        copyText(url).then(function () {
-          addRecent(url);
+        if (!fTo.value.trim()) return;
+        getShareUrl().then(function (url) { addRecent(url); return copyText(url); }).then(function () {
           toast("Surprise link copied for " + fTo.value.trim() + ".");
         }, function () { toast("Couldn't copy automatically. Please select and copy the link."); });
       });
