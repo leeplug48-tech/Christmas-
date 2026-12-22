@@ -490,6 +490,7 @@
               <option value="customer">Customer</option>
               <option value="member">Group Member</option>
               <option value="friend">Friend</option>
+              <option value="family">Family</option>
             </select>
           </div>
           <div class="field">
@@ -522,7 +523,7 @@
           <button type="submit" class="btn btn-primary" id="shareBtn" disabled>Share as a Surprise</button>
           <button type="button" class="btn btn-ghost" id="copyBtn" disabled>Copy Link</button>
         </div>
-        <p class="recent-note" style="margin-top:12px;font-family:var(--sans);font-size:.78rem;color:var(--muted)">Short-link mode: the URL contains only the recipient name, so it looks like <strong>your-domain.vercel.app/lee</strong>. Everything happens in your browser; nothing is sent to a server.</p>
+        <p class="recent-note" style="margin-top:12px;font-family:var(--sans);font-size:.78rem;color:var(--muted)">Short-link mode: it looks like <strong>your-domain.vercel.app/lee</strong>. Optional sender and note details travel privately inside the link itself—there is no database or backend.</p>
       </form>
 
       <!-- ===== Recent surprises ===== -->
@@ -800,7 +801,8 @@
       var ROLES = {
         customer: "Our valued customer",
         member: "Our cherished group member",
-        friend: "Our dear friend"
+        friend: "Our dear friend",
+        family: "Our beloved family member"
       };
       var params = new URLSearchParams(location.search);
       var pathParts = location.pathname.split("/").filter(Boolean);
@@ -844,9 +846,9 @@
         var data = {};
         if (payload) { try { data = JSON.parse(payload) || {}; } catch (e) { data = {}; } }
         var to = clean(data.to || decodeParam(params.get("to"), 60) || shortName, 60);
-        var from = clean(data.from || decodeParam(params.get("from"), 60), 60);
+        var from = clean(data.from || decodeParam(params.get("from"), 60) || decodeParam(params.get("f"), 60), 60);
         var role = String(data.role || params.get("role") || params.get("r") || (shortName ? "friend" : "")).toLowerCase();
-        var note = clean(data.note || decodeParam(params.get("note"), 280), 280);
+        var note = clean(data.note || decodeParam(params.get("note"), 280) || decodeParam(params.get("n"), 280), 280);
         if (shortName && !note) note = "Thank you for being part of our community this year.";
         if (!to && !from && !note) return;
         if (!ROLES[role]) role = "";
@@ -887,10 +889,16 @@
           note: fNote.value.trim().slice(0, 280)
         };
         if (!data.to) return "";
-        // Always use the shortest shareable format: /recipient-name.
-        // The recipient sees a warm generic thank-you; sender and note remain local to the sender form.
+        // Keep the memorable /recipient-name route while carrying optional
+        // sender and note data directly in the URL. No database is required.
         var slug = data.to.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        if (slug) return baseUrl + slug + (data.role !== "friend" ? "?r=" + encodeURIComponent(data.role) : "");
+        if (slug) {
+          var query = [];
+          if (data.role !== "friend") query.push("r=" + encodeURIComponent(data.role));
+          if (data.from) query.push("f=" + encodeURIComponent("b64~" + encodeBase64Url(data.from)));
+          if (data.note) query.push("n=" + encodeURIComponent("b64~" + encodeBase64Url(data.note)));
+          return baseUrl + slug + (query.length ? "?" + query.join("&") : "");
+        }
         return baseUrl;
       }
 
