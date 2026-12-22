@@ -936,6 +936,41 @@
         neighbor: "Our kind neighbor",
         supporter: "Our wonderful supporter"
       };
+      var HOLIDAY_TEMPLATES = {
+        romantic: [
+          "Christmas is brighter because I get to share life with you. I love you and wish you a beautiful New Year!",
+          "You are my favorite gift in every season. Merry Christmas, my love, and here is to more wonderful memories together!",
+          "Thank you for filling my year with love, laughter and light. Wishing us a romantic Christmas and a joyful New Year."
+        ],
+        family: [
+          "Home feels warmer because of you. Merry Christmas to a beloved family member, and may the New Year bring you every blessing.",
+          "Thank you for your love, support and beautiful memories this year. Wishing our family a peaceful Christmas and a happy New Year!",
+          "May this Christmas surround you with warmth, laughter and the love of family. I am grateful for you today and always."
+        ],
+        customer: [
+          "Thank you for choosing and supporting LEE TECH this year. Wishing you a joyful Christmas and a prosperous New Year!",
+          "Your trust means so much to us. Merry Christmas, and may the New Year bring you success, peace and many happy moments.",
+          "We are grateful for every order, message and kind word. Wishing you and your loved ones a blessed Christmas and a bright New Year!"
+        ],
+        community: [
+          "Thank you for being part of our community. Wishing you a joyful Christmas, a peaceful holiday and a wonderful New Year!",
+          "Your encouragement and friendship made this year special. Merry Christmas, and may the New Year bring you fresh joy and success.",
+          "Sending warm holiday wishes and sincere thanks for standing with us. Have a beautiful Christmas and a blessed New Year!"
+        ],
+        professional: [
+          "Thank you for your trust, teamwork and encouragement this year. Wishing you a restful Christmas and a successful New Year!",
+          "It has been a pleasure sharing this year with you. Merry Christmas, and may the New Year bring continued growth and happiness.",
+          "With appreciation for your guidance and support, wishing you a peaceful Christmas and an inspiring New Year ahead."
+        ]
+      };
+      function templateGroup(role) {
+        if (["loved-one", "partner", "spouse"].includes(role)) return "romantic";
+        if (["family", "parent", "child", "sibling"].includes(role)) return "family";
+        if (role === "customer") return "customer";
+        if (["member", "friend", "neighbor", "supporter"].includes(role)) return "community";
+        if (["colleague", "mentor"].includes(role)) return "professional";
+        return "community";
+      }
       function roleLabel(role) {
         role = clean(role, 40);
         if (!role) return "A Christmas & New Year greeting just for you";
@@ -1055,6 +1090,22 @@
         if (fRole.value === "custom") return clean(fCustomRole.value, 40) || "friend";
         return fRole.value;
       }
+      function refreshHolidayTemplates() {
+        var current = fLength.value;
+        var group = HOLIDAY_TEMPLATES[templateGroup(fRole.value)] || HOLIDAY_TEMPLATES.community;
+        fLength.innerHTML = "";
+        var blank = document.createElement("option");
+        blank.value = "";
+        blank.textContent = "Write my own note…";
+        fLength.appendChild(blank);
+        group.forEach(function (message, index) {
+          var option = document.createElement("option");
+          option.value = "holiday-" + index;
+          option.textContent = message;
+          fLength.appendChild(option);
+        });
+        fLength.value = current && Array.prototype.some.call(fLength.options, function (option) { return option.value === current; }) ? current : "";
+      }
       function toggleCustomRole() {
         var custom = fRole.value === "custom";
         fCustomRole.hidden = !custom;
@@ -1101,7 +1152,8 @@
         return url;
       }
       [fTo, fFrom, fNote, fRole, fCustomRole].forEach(function (el) { el.addEventListener("input", refresh); el.addEventListener("change", refresh); });
-      fRole.addEventListener("change", function () { toggleCustomRole(); refresh(); });
+      fRole.addEventListener("change", function () { toggleCustomRole(); refreshHolidayTemplates(); refresh(); });
+      refreshHolidayTemplates();
 
       fLength.addEventListener("change", function () {
         if (fLength.value) { fNote.value = fLength.options[fLength.selectedIndex].text; refresh(); fNote.focus(); }
