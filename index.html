@@ -49,6 +49,8 @@
     body.theme-ruby { --navy-900:#1a0710; --navy-800:#2b0b18; --navy-700:#471329; --navy-600:#64203a; --gold:#ef7180; --gold-light:#ffd0c8; --gold-deep:#b93452; --cyan:#ffb36b; --line:rgba(239,113,128,.34); --accent-glow:rgba(239,113,128,.38); }
     body.theme-evergreen { --navy-900:#04130f; --navy-800:#08251d; --navy-700:#0d3a2d; --navy-600:#145340; --gold:#d8b85c; --gold-light:#fff0ad; --gold-deep:#9b7a2c; --cyan:#75e2b1; --line:rgba(216,184,92,.32); --accent-glow:rgba(117,226,177,.32); }
     body.theme-arctic { --navy-900:#041421; --navy-800:#08283d; --navy-700:#104463; --navy-600:#176080; --gold:#69d8ff; --gold-light:#d5f7ff; --gold-deep:#3291bf; --cyan:#a7efff; --line:rgba(105,216,255,.34); --accent-glow:rgba(105,216,255,.4); }
+    body.theme-newyear { --navy-900:#060b24; --navy-800:#101b46; --navy-700:#1b2d63; --navy-600:#294486; --gold:#f4c95d; --gold-light:#fff3b0; --gold-deep:#c68d2c; --cyan:#78d9ff; --line:rgba(244,201,93,.36); --accent-glow:rgba(120,217,255,.4); }
+    body.theme-valentine { --navy-900:#210711; --navy-800:#3c0d21; --navy-700:#621532; --navy-600:#8a2145; --gold:#ff9caf; --gold-light:#ffe0e6; --gold-deep:#d3446b; --cyan:#ffcf82; --line:rgba(255,156,175,.38); --accent-glow:rgba(255,92,132,.42); }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
@@ -420,7 +422,7 @@
       <div class="festive-controls" aria-label="Festive controls">
         <label class="sr-only" for="themeSelect">Color theme</label>
         <select class="theme-select" id="themeSelect" title="Choose a festive color theme">
-          <option value="classic">Classic Gold</option><option value="ruby">Ruby Noel</option><option value="evergreen">Evergreen</option><option value="arctic">Arctic Cyan</option>
+          <option value="classic">Classic Gold</option><option value="ruby">Ruby Noel</option><option value="evergreen">Evergreen</option><option value="arctic">Arctic Cyan</option><option value="newyear">New Year Glow</option><option value="valentine">Valentine Rose</option>
         </select>
         <label class="sr-only" for="presetSelect">Sound preset</label>
         <select class="preset-select" id="presetSelect" title="Choose a Christmas melody sound">
@@ -586,6 +588,14 @@
           <div class="field">
             <label for="fFrom">Your name (sender)</label>
             <input id="fFrom" name="from" type="text" maxlength="60" placeholder="e.g. Lee" />
+          </div>
+          <div class="field">
+            <label for="fHoliday">Holiday style</label>
+            <select id="fHoliday" name="holiday">
+              <option value="christmas">Christmas</option>
+              <option value="newyear">New Year</option>
+              <option value="valentine">Valentine's Day</option>
+            </select>
           </div>
           <div class="field">
             <label for="fLength">Quick note</label>
@@ -870,7 +880,7 @@
       $("personalMusicBtn").addEventListener("click", function () { Music.toggle(); });
       $("personalMuteBtn").addEventListener("click", function () { Music.mute(); });
       $("themeSelect").addEventListener("change", function () {
-        document.body.classList.remove("theme-ruby", "theme-evergreen", "theme-arctic");
+        document.body.classList.remove("theme-ruby", "theme-evergreen", "theme-arctic", "theme-newyear", "theme-valentine");
         if (this.value !== "classic") document.body.classList.add("theme-" + this.value);
         try { localStorage.setItem("leeTheme", this.value); } catch (e) {}
       });
@@ -979,6 +989,62 @@
           "It has been a pleasure sharing this year with you. Merry Christmas, and may the New Year bring continued growth and happiness.",
           "With appreciation for your guidance and support, wishing you a peaceful Christmas and an inspiring New Year ahead."
         ]
+      };
+      var OCCASION_TEMPLATES = {
+        newyear: {
+          romantic: [
+            "Here is to another year of love, laughter and dreams together. Happy New Year, my love!",
+            "You made this year unforgettable. May the coming year bring us even more beautiful moments side by side.",
+            "My favorite resolution is to keep choosing you. Wishing us a joyful, romantic and unforgettable New Year!"
+          ],
+          family: [
+            "Happy New Year to a treasured member of our family. May the year ahead bring you health, peace and every blessing.",
+            "Thank you for being part of our family story. Wishing you a bright New Year filled with laughter and beautiful memories.",
+            "May the New Year open the door to new joy, new strength and wonderful family moments together."
+          ],
+          customer: [
+            "Thank you for your trust this year. Wishing you a successful, peaceful and prosperous New Year from LEE TECH!",
+            "We appreciate your support and look forward to serving you in the year ahead. Happy New Year!",
+            "May the New Year bring your work, home and plans fresh growth, good health and lasting success."
+          ],
+          community: [
+            "Happy New Year! Thank you for being part of our community. May the year ahead bring you fresh hope and joyful moments.",
+            "Here is to another year of friendship, encouragement and shared memories. Wishing you a bright and beautiful New Year!",
+            "May the New Year bring you peace, progress and many reasons to smile. Thank you for standing with us."
+          ],
+          professional: [
+            "Wishing you a successful New Year filled with meaningful progress, fresh opportunities and continued growth.",
+            "Thank you for your partnership and guidance this year. May the year ahead bring you well-deserved success.",
+            "Here is to new ideas, strong teamwork and an inspiring year ahead. Happy New Year!"
+          ]
+        },
+        valentine: {
+          romantic: [
+            "Happy Valentine's Day to the one who makes ordinary moments feel magical. I love you more every day.",
+            "You are my favorite person, my safest place and my sweetest Valentine. Thank you for being you.",
+            "Every love story is special, but I am grateful that ours is mine. Wishing you a beautiful Valentine's Day!"
+          ],
+          family: [
+            "Sending Valentine's Day love to a wonderful family member. Thank you for bringing so much warmth into my life.",
+            "Family love is one of life's greatest gifts. Wishing you a sweet Valentine's Day filled with happiness.",
+            "You are loved today and every day. Happy Valentine's Day, with a warm hug from our family to you!"
+          ],
+          customer: [
+            "Sending appreciation and warm Valentine's Day wishes. Thank you for being a valued part of the LEE TECH community.",
+            "You have a special place in our LEE TECH story. Wishing you a joyful Valentine's Day filled with kindness and smiles.",
+            "With gratitude and appreciation, wishing you a lovely Valentine's Day and many happy moments ahead."
+          ],
+          community: [
+            "Happy Valentine's Day to a dear friend and valued part of our community. Thank you for your kindness and encouragement.",
+            "Sending you a little extra warmth and appreciation today. Wishing you a sweet and joyful Valentine's Day!",
+            "Friendship is a beautiful kind of love. Thank you for being part of my year, and Happy Valentine's Day!"
+          ],
+          professional: [
+            "With appreciation for your partnership and support, wishing you a warm and wonderful Valentine's Day.",
+            "Thank you for bringing kindness and excellence to everything you do. Have a lovely Valentine's Day!",
+            "Sending sincere appreciation and best wishes for a Valentine's Day filled with joy and bright moments."
+          ]
+        }
       };
       function templateGroup(role) {
         if (["loved-one", "partner", "spouse"].includes(role)) return "romantic";
@@ -1097,7 +1163,7 @@
          5. Surprise link builder
          ========================================================= */
       var form = $("surpriseForm"), fTo = $("fTo"), fRole = $("fRole"), fCustomRole = $("fCustomRole"), fFrom = $("fFrom"),
-          fNote = $("fNote"), fLength = $("fLength"), linkOut = $("linkOut"),
+          fHoliday = $("fHoliday"), fNote = $("fNote"), fLength = $("fLength"), linkOut = $("linkOut"),
           shareBtn = $("shareBtn"), copyBtn = $("copyBtn"), noteCount = $("noteCount");
       var builtUrl = "";
       // Always generate from the site root, even when the visitor is on /index.html or /Aisha.
@@ -1109,7 +1175,8 @@
       }
       function refreshHolidayTemplates() {
         var current = fLength.value;
-        var group = HOLIDAY_TEMPLATES[templateGroup(fRole.value)] || HOLIDAY_TEMPLATES.community;
+        var catalog = fHoliday.value === "christmas" ? HOLIDAY_TEMPLATES : (OCCASION_TEMPLATES[fHoliday.value] || HOLIDAY_TEMPLATES);
+        var group = catalog[templateGroup(fRole.value)] || catalog.community;
         fLength.innerHTML = "";
         var blank = document.createElement("option");
         blank.value = "";
@@ -1168,8 +1235,9 @@
         shareBtn.disabled = copyBtn.disabled = !url;
         return url;
       }
-      [fTo, fFrom, fNote, fRole, fCustomRole].forEach(function (el) { el.addEventListener("input", refresh); el.addEventListener("change", refresh); });
+      [fTo, fFrom, fNote, fRole, fCustomRole, fHoliday].forEach(function (el) { el.addEventListener("input", refresh); el.addEventListener("change", refresh); });
       fRole.addEventListener("change", function () { toggleCustomRole(); refreshHolidayTemplates(); refresh(); });
+      fHoliday.addEventListener("change", function () { refreshHolidayTemplates(); refresh(); });
       refreshHolidayTemplates();
 
       fLength.addEventListener("change", function () {
