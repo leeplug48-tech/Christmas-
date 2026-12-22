@@ -1014,6 +1014,11 @@
         return { to: fTo.value.trim().slice(0, 60), from: fFrom.value.trim().slice(0, 60), role: fRole.value, note: fNote.value.trim().slice(0, 280) };
       }
       function slugFor(value) { return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50); }
+      function shortCandidateUrl(data) {
+        if (!data.to) return "";
+        var slug = slugFor(data.to);
+        return slug ? baseUrl + slug : baseUrl;
+      }
       function fallbackUrl(data) {
         if (!data.to) return "";
         var slug = slugFor(data.to), query = [];
@@ -1022,13 +1027,18 @@
         if (data.note) query.push("n=" + encodeURIComponent("b64~" + encodeBase64Url(data.note)));
         return slug ? baseUrl + slug + (query.length ? "?" + query.join("&") : "") : baseUrl;
       }
-      function buildUrl() { return fallbackUrl(formData()); }
+      function buildUrl() { return shortCandidateUrl(formData()); }
       function storeGreeting() {
         var data = formData();
         if (!data.to) return Promise.reject(new Error("Recipient name is required"));
         return fetch("/api/greetings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
           .then(function (response) { if (!response.ok) throw new Error("Storage unavailable"); return response.json(); })
-          .then(function (result) { return location.origin + "/" + result.slug; });
+  .then(function (result) {
+            var url = location.origin + "/" + result.slug;
+            builtUrl = url;
+            linkOut.textContent = url;
+            return url;
+          });
       }
 
       function refresh() {
@@ -1119,7 +1129,7 @@
 
       function getShareUrl() {
         return storeGreeting().catch(function () {
-          toast("Database unavailable; using a secure database-free link instead.");
+          toast("Database unavailable; using a self-contained fallback link instead.");
           return fallbackUrl(formData());
         });
       }
