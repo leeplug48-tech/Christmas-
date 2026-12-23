@@ -183,16 +183,25 @@
     }
     .greeting em { font-style: italic; }
     .greeting-sub { color: var(--muted); font-style: italic; }
-    .holiday-mascot { position:relative; width:82px; height:76px; margin:18px auto -2px; filter:drop-shadow(0 8px 12px rgba(0,0,0,.35)); animation:mascotBob 3.8s ease-in-out infinite; }
-    .mascot-head, .mascot-body { position:absolute; left:50%; transform:translateX(-50%); border:2px solid rgba(212,175,106,.55); background:linear-gradient(145deg,#fffefa,#dce8f2); }
-    .mascot-head { top:12px; width:38px; height:32px; border-radius:50%; z-index:2; }
-    .mascot-body { bottom:0; width:58px; height:42px; border-radius:50% 50% 44% 44%; }
-    .mascot-head::before { content:"•  •"; position:absolute; left:7px; top:7px; color:#17244d; font:700 12px/1 var(--sans); letter-spacing:3px; }
-    .mascot-head::after { content:""; position:absolute; left:18px; top:17px; width:8px; height:5px; border-radius:50%; background:#ef8b4f; }
-    .mascot-hat { position:absolute; z-index:3; left:23px; top:1px; width:37px; height:14px; border-radius:18px 18px 3px 3px; background:var(--gold-deep); transform:rotate(-5deg); }
-    .mascot-hat::after { content:""; position:absolute; right:-4px; top:-5px; width:9px; height:9px; border-radius:50%; background:#fff; box-shadow:0 0 6px #fff; }
-    .mascot-scarf { position:absolute; z-index:3; left:23px; top:38px; width:37px; height:7px; border-radius:4px; background:var(--gold); transform:rotate(-2deg); }
-    .mascot-arm { position:absolute; top:49px; width:25px; height:3px; background:#9b633d; transform-origin:center; }
+    .holiday-mascot { position:relative; width:92px; height:84px; margin:18px auto -2px; filter:drop-shadow(0 8px 12px rgba(0,0,0,.35)); animation:mascotBob 3.8s ease-in-out infinite; }
+    .holiday-mascot::after { content:""; position:absolute; z-index:-1; left:15px; bottom:-2px; width:64px; height:10px; border-radius:50%; background:rgba(0,0,0,.3); filter:blur(3px); animation:mascotShadow 3.8s ease-in-out infinite; }
+    .mascot-head, .mascot-body { position:absolute; left:50%; transform:translateX(-50%); border:2px solid rgba(212,175,106,.55); background:linear-gradient(145deg,#fffefa 15%,#e9f2f6 62%,#b8cbd6); box-shadow:inset -5px -5px 8px rgba(74,105,122,.16); }
+    .mascot-head { top:13px; width:42px; height:35px; border-radius:50%; z-index:2; }
+    .mascot-body { bottom:0; width:64px; height:47px; border-radius:50% 50% 44% 44%; }
+    .mascot-head::before { content:""; position:absolute; left:10px; top:10px; width:6px; height:6px; border-radius:50%; background:#17244d; box-shadow:15px 0 0 #17244d, 0 1px 5px rgba(23,36,77,.6), 15px 1px 5px rgba(23,36,77,.6); }
+    .mascot-head::after { content:""; position:absolute; left:18px; top:17px; width:0; height:0; border-top:4px solid transparent; border-bottom:4px solid transparent; border-left:13px solid #ef8b4f; filter:drop-shadow(1px 1px 1px rgba(121,55,24,.4)); }
+    .mascot-mouth { position:absolute; z-index:3; left:19px; top:27px; width:7px; height:4px; border-bottom:2px solid #7b3a43; border-radius:50%; }
+    .mascot-head .mascot-cheek { position:absolute; z-index:3; top:21px; width:6px; height:4px; border-radius:50%; background:#f08c9a; opacity:.7; }
+    .mascot-head .mascot-cheek.left { left:4px; }
+    .mascot-head .mascot-cheek.right { right:4px; }
+    .mascot-body::before { content:""; position:absolute; left:29px; top:13px; width:6px; height:6px; border-radius:50%; background:#17244d; box-shadow:0 12px 0 #17244d, 0 24px 0 #17244d; }
+    .mascot-hat { position:absolute; z-index:3; left:27px; top:0; width:39px; height:17px; border-radius:20px 20px 4px 4px; background:linear-gradient(160deg,#d94f63,#8f1e3d); transform:rotate(-5deg); box-shadow:inset -4px -3px 5px rgba(71,8,25,.35); }
+    .mascot-hat::before { content:""; position:absolute; left:-5px; bottom:-4px; width:48px; height:7px; border-radius:8px; background:#f5f5ef; box-shadow:0 2px 3px rgba(0,0,0,.2); }
+    .mascot-hat::after { content:""; position:absolute; right:-4px; top:-6px; width:10px; height:10px; border-radius:50%; background:#fff; box-shadow:0 0 6px #fff; }
+    .mascot-scarf { position:absolute; z-index:3; left:27px; top:41px; width:39px; height:8px; border-radius:4px; background:linear-gradient(90deg,var(--gold-deep),var(--gold)); transform:rotate(-2deg); box-shadow:0 2px 3px rgba(0,0,0,.18); }
+    .mascot-scarf::after { content:""; position:absolute; right:0; top:5px; width:10px; height:23px; border-radius:0 0 5px 5px; background:var(--gold); transform:rotate(-8deg); }
+    .mascot-arm { position:absolute; top:53px; width:29px; height:4px; border-radius:4px; background:#8d5738; transform-origin:center; box-shadow:0 2px 2px rgba(0,0,0,.2); }
+    .mascot-arm::after { content:""; position:absolute; right:-4px; top:-4px; width:9px; height:9px; border-top:2px solid #8d5738; border-right:2px solid #8d5738; transform:rotate(20deg); }
     .mascot-arm.left { left:0; transform:rotate(24deg); animation:armWave 2.8s ease-in-out infinite; }
     .mascot-arm.right { right:0; transform:rotate(-24deg); }
     .countdown { margin: 24px auto 0; max-width: 520px; padding: 12px 14px 14px; border: 1px solid var(--line); border-radius: 16px; background: rgba(5,10,26,.38); box-shadow: 0 12px 35px -24px var(--accent-glow); animation: countdownFloat 6s ease-in-out infinite; }
@@ -392,6 +401,7 @@
     @keyframes diamondTwinkle { 0%,100% { transform:rotate(45deg) scale(1); } 50% { transform:rotate(45deg) scale(1.22); box-shadow:0 0 20px var(--gold); } }
     @keyframes buttonBreath { 0%,100% { box-shadow:0 10px 30px -12px rgba(212,175,106,.8); } 50% { box-shadow:0 14px 38px -10px rgba(212,175,106,1); } }
     @keyframes mascotBob { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-6px) rotate(1deg); } }
+    @keyframes mascotShadow { 0%,100% { transform:scaleX(1); opacity:.3; } 50% { transform:scaleX(.82); opacity:.2; } }
     @keyframes armWave { 0%,100% { transform:rotate(24deg); } 50% { transform:rotate(48deg); } }
 
     footer { text-align: center; margin-top: clamp(64px, 10vw, 110px); color: var(--muted); font-size: 0.95rem; }
@@ -477,7 +487,7 @@
       <h1 class="greeting">A Litany of <em>Gratitude</em></h1>
       <p class="greeting-sub">Merry Christmas &amp; Happy New Year from LEE TECH</p>
       <div class="holiday-mascot" aria-hidden="true">
-        <span class="mascot-hat"></span><span class="mascot-head"></span><span class="mascot-scarf"></span>
+        <span class="mascot-hat"></span><span class="mascot-head"><span class="mascot-mouth"></span><span class="mascot-cheek left"></span><span class="mascot-cheek right"></span></span><span class="mascot-scarf"></span>
         <span class="mascot-body"></span><span class="mascot-arm left"></span><span class="mascot-arm right"></span>
       </div>
       <div class="countdown" id="countdown" aria-label="Countdown to Christmas">
