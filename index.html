@@ -654,7 +654,7 @@
           <button type="submit" class="btn btn-primary" id="shareBtn" disabled>Share as a Surprise</button>
           <button type="button" class="btn btn-ghost" id="copyBtn" disabled>Copy Link</button>
         </div>
-        <p class="recent-note" style="margin-top:12px;font-family:var(--sans);font-size:.78rem;color:var(--muted)">Short-link mode: it looks like <strong>your-domain.vercel.app/lee</strong>. Greetings are stored securely in MongoDB Atlas; if storage is temporarily unavailable, the link automatically falls back to a self-contained Base64-encoded payload.</p>
+        <p class="recent-note" style="margin-top:12px;font-family:var(--sans);font-size:.78rem;color:var(--muted)">Short-link mode: it looks like <strong>your-domain.vercel.app/lee</strong>. Create it once, then share the surprise with anyone you choose.</p>
       </form>
 
       <!-- ===== Recent surprises ===== -->
@@ -663,7 +663,7 @@
           <h3>Recent Surprises Sent on This Device</h3>
           <button type="button" class="btn btn-ghost btn-small" id="clearRecent" hidden>Clear list</button>
         </div>
-        <p class="recent-note">Saved only in this browser (localStorage). There is no backend or database, and no one else can see this list.</p>
+        <p class="recent-note">Saved only on this device so you can quickly find and share your recent surprises again.</p>
         <ul class="recent-list" id="recentList"></ul>
         <p class="recent-empty" id="recentEmpty">No surprises sent from this device yet.</p>
       </div>
@@ -1376,7 +1376,7 @@
 
       function getShareUrl() {
         return storeGreeting().catch(function () {
-          toast("Database unavailable; using a self-contained fallback link instead.");
+          toast("Your share link is ready using a backup format.");
           return fallbackUrl(formData());
         });
       }
