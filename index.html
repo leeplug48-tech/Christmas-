@@ -619,6 +619,7 @@
               <option value="child">Child</option>
               <option value="sibling">Sibling</option>
               <option value="colleague">Colleague</option>
+              <option value="team">Team / Colleagues</option>
               <option value="mentor">Mentor</option>
               <option value="neighbor">Neighbor</option>
               <option value="supporter">Supporter</option>
@@ -1001,6 +1002,7 @@
         child: "Our precious child",
         sibling: "Our dear sibling",
         colleague: "Our valued colleague",
+        team: "Our valued team member",
         mentor: "Our respected mentor",
         neighbor: "Our kind neighbor",
         supporter: "Our wonderful supporter"
@@ -1039,7 +1041,12 @@
           "It has been a pleasure sharing this year with you. Merry Christmas, and may the New Year bring continued growth and happiness.",
           "With appreciation for your guidance and support, wishing you a peaceful Christmas and an inspiring New Year ahead.",
           "Season's greetings, and thank you for helping make this year productive, meaningful and successful.",
-          "Wishing you a well-earned holiday break and a Christmas filled with peace, rest and happiness."
+          "Wishing you a well-earned holiday break and a Christmas filled with peace, rest and happiness.",
+          "As we celebrate Christmas, thank you for the energy, ideas and teamwork you bring to our shared work. Enjoy a well-deserved break!",
+          "To a valued colleague: your commitment helped make this year stronger. Merry Christmas, and may the New Year bring fresh opportunities.",
+          "From our team leadership with sincere appreciation: thank you for showing up, supporting others and helping us move forward. Merry Christmas!",
+          "May your Christmas be restful and bright. Thank you for the professionalism, kindness and dependable teamwork you have shared this year.",
+          "Here is to a team that grows together. Wishing you a joyful Christmas, a peaceful holiday and a New Year full of meaningful success."
         ]
       };
       var OCCASION_TEMPLATES = {
@@ -1077,7 +1084,12 @@
             "Thank you for your partnership and guidance this year. May the year ahead bring you well-deserved success.",
             "Here is to new ideas, strong teamwork and an inspiring year ahead. Happy New Year!",
             "Wishing you a year of smart decisions, meaningful achievements and opportunities that match your talent.",
-            "Thank you for a strong year of collaboration. May the New Year bring continued momentum and success."
+            "Thank you for a strong year of collaboration. May the New Year bring continued momentum and success.",
+            "As your colleague and teammate, I am grateful for all we accomplished together. Wishing you a confident and rewarding New Year.",
+            "May the year ahead bring our team clear goals, bold ideas and the satisfaction of work we can be proud of. Happy New Year!",
+            "Thank you for your resilience and leadership in the year behind us. Here is to fresh possibilities and shared success ahead.",
+            "Wishing you a New Year filled with purpose, progress and the support of a team that values everything you bring.",
+            "To continued teamwork, thoughtful leadership and better days ahead. Happy New Year, and thank you for being part of the journey."
           ]
         },
         valentine: {
@@ -1114,7 +1126,12 @@
             "Thank you for bringing kindness and excellence to everything you do. Have a lovely Valentine's Day!",
             "Sending sincere appreciation and best wishes for a Valentine's Day filled with joy and bright moments.",
             "Wishing you a lovely Valentine's Day and thanking you for the professionalism and care you bring every day.",
-            "With sincere appreciation, sending warm Valentine's Day wishes for a peaceful and joyful day."
+            "With sincere appreciation, sending warm Valentine's Day wishes for a peaceful and joyful day.",
+            "A great team is built on respect and kindness. Thank you for bringing both every day, and have a wonderful Valentine's Day!",
+            "Sending appreciation to a colleague whose care and commitment make a real difference. Wishing you a bright Valentine's Day.",
+            "Thank you for the encouragement and teamwork you share so generously. May your Valentine's Day be filled with warmth and joy.",
+            "Today is a lovely reminder to celebrate the people who make work meaningful. Thank you for all you contribute.",
+            "With gratitude from your team, wishing you a Valentine's Day filled with kindness, appreciation and well-deserved smiles."
           ]
         }
       };
@@ -1123,7 +1140,7 @@
         if (["family", "parent", "child", "sibling"].includes(role)) return "family";
         if (role === "customer") return "customer";
         if (["member", "friend", "neighbor", "supporter"].includes(role)) return "community";
-        if (["colleague", "mentor"].includes(role)) return "professional";
+        if (["colleague", "team", "mentor"].includes(role)) return "professional";
         return "community";
       }
       function roleLabel(role) {
