@@ -654,7 +654,7 @@
           <button type="submit" class="btn btn-primary" id="shareBtn" disabled>Share as a Surprise</button>
           <button type="button" class="btn btn-ghost" id="copyBtn" disabled>Copy Link</button>
         </div>
-        <p class="recent-note" style="margin-top:12px;font-family:var(--sans);font-size:.78rem;color:var(--muted)">Short-link mode: it looks like <strong>your-domain.vercel.app/lee</strong>. Create it once, then share the surprise with anyone you choose.</p>
+        <p class="recent-note" style="margin-top:12px;font-family:var(--sans);font-size:.78rem;color:var(--muted)">Your surprise is ready — choose Share as a Surprise or Copy Link to send it.</p>
       </form>
 
       <!-- ===== Recent surprises ===== -->
@@ -977,7 +977,7 @@
       })();
 
       /* =========================================================
-         5. Personalized surprise banner (compact URL, no database)
+         5. Personalized surprise banner
          ========================================================= */
       var ROLES = {
         customer: "Our valued customer",
@@ -999,27 +999,37 @@
         romantic: [
           "Christmas is brighter because I get to share life with you. I love you and wish you a beautiful New Year!",
           "You are my favorite gift in every season. Merry Christmas, my love, and here is to more wonderful memories together!",
-          "Thank you for filling my year with love, laughter and light. Wishing us a romantic Christmas and a joyful New Year."
+          "Thank you for filling my year with love, laughter and light. Wishing us a romantic Christmas and a joyful New Year.",
+          "Merry Christmas to the person who makes my heart happiest. I am grateful for every moment with you.",
+          "May our Christmas be full of cuddles, laughter and unforgettable memories. You are my greatest blessing."
         ],
         family: [
           "Home feels warmer because of you. Merry Christmas to a beloved family member, and may the New Year bring you every blessing.",
           "Thank you for your love, support and beautiful memories this year. Wishing our family a peaceful Christmas and a happy New Year!",
-          "May this Christmas surround you with warmth, laughter and the love of family. I am grateful for you today and always."
+          "May this Christmas surround you with warmth, laughter and the love of family. I am grateful for you today and always.",
+          "Wishing you a Christmas as kind, caring and wonderful as you are. Thank you for always being there.",
+          "May our family be surrounded by peace this Christmas and filled with even more reasons to celebrate."
         ],
         customer: [
           "Thank you for choosing and supporting LEE TECH this year. Wishing you a joyful Christmas and a prosperous New Year!",
           "Your trust means so much to us. Merry Christmas, and may the New Year bring you success, peace and many happy moments.",
-          "We are grateful for every order, message and kind word. Wishing you and your loved ones a blessed Christmas and a bright New Year!"
+          "We are grateful for every order, message and kind word. Wishing you and your loved ones a blessed Christmas and a bright New Year!",
+          "Your support has been one of our favorite gifts this year. Have a wonderful Christmas and a successful New Year!",
+          "Warm Christmas wishes from all of us at LEE TECH. Thank you for making this year so special."
         ],
         community: [
           "Thank you for being part of our community. Wishing you a joyful Christmas, a peaceful holiday and a wonderful New Year!",
           "Your encouragement and friendship made this year special. Merry Christmas, and may the New Year bring you fresh joy and success.",
-          "Sending warm holiday wishes and sincere thanks for standing with us. Have a beautiful Christmas and a blessed New Year!"
+          "Sending warm holiday wishes and sincere thanks for standing with us. Have a beautiful Christmas and a blessed New Year!",
+          "May your Christmas sparkle with friendship, peace and happy memories. Thank you for being part of our journey.",
+          "Wishing you a cozy Christmas, a joyful heart and a New Year full of wonderful surprises!"
         ],
         professional: [
           "Thank you for your trust, teamwork and encouragement this year. Wishing you a restful Christmas and a successful New Year!",
           "It has been a pleasure sharing this year with you. Merry Christmas, and may the New Year bring continued growth and happiness.",
-          "With appreciation for your guidance and support, wishing you a peaceful Christmas and an inspiring New Year ahead."
+          "With appreciation for your guidance and support, wishing you a peaceful Christmas and an inspiring New Year ahead.",
+          "Season's greetings, and thank you for helping make this year productive, meaningful and successful.",
+          "Wishing you a well-earned holiday break and a Christmas filled with peace, rest and happiness."
         ]
       };
       var OCCASION_TEMPLATES = {
@@ -1027,54 +1037,74 @@
           romantic: [
             "Here is to another year of love, laughter and dreams together. Happy New Year, my love!",
             "You made this year unforgettable. May the coming year bring us even more beautiful moments side by side.",
-            "My favorite resolution is to keep choosing you. Wishing us a joyful, romantic and unforgettable New Year!"
+            "My favorite resolution is to keep choosing you. Wishing us a joyful, romantic and unforgettable New Year!",
+            "A new year begins, and I still choose you with my whole heart. Happy New Year, sweetheart!",
+            "May our next chapter be filled with deeper love, bigger dreams and countless reasons to celebrate."
           ],
           family: [
             "Happy New Year to a treasured member of our family. May the year ahead bring you health, peace and every blessing.",
             "Thank you for being part of our family story. Wishing you a bright New Year filled with laughter and beautiful memories.",
-            "May the New Year open the door to new joy, new strength and wonderful family moments together."
+            "May the New Year open the door to new joy, new strength and wonderful family moments together.",
+            "Cheers to fresh beginnings and more family memories. May this New Year be gentle and generous to you.",
+            "May every month of the New Year bring our family health, laughter, peace and good news."
           ],
           customer: [
             "Thank you for your trust this year. Wishing you a successful, peaceful and prosperous New Year from LEE TECH!",
             "We appreciate your support and look forward to serving you in the year ahead. Happy New Year!",
-            "May the New Year bring your work, home and plans fresh growth, good health and lasting success."
+            "May the New Year bring your work, home and plans fresh growth, good health and lasting success.",
+            "Thank you for being part of our year. Wishing you bold goals, bright opportunities and a prosperous New Year.",
+            "May the year ahead reward your hard work and bring you many exciting reasons to celebrate."
           ],
           community: [
             "Happy New Year! Thank you for being part of our community. May the year ahead bring you fresh hope and joyful moments.",
             "Here is to another year of friendship, encouragement and shared memories. Wishing you a bright and beautiful New Year!",
-            "May the New Year bring you peace, progress and many reasons to smile. Thank you for standing with us."
+            "May the New Year bring you peace, progress and many reasons to smile. Thank you for standing with us.",
+            "New year, new hopes and another year of friendship. Wishing you joy, courage and beautiful surprises.",
+            "May your year begin with hope, continue with laughter and end with a heart full of gratitude."
           ],
           professional: [
             "Wishing you a successful New Year filled with meaningful progress, fresh opportunities and continued growth.",
             "Thank you for your partnership and guidance this year. May the year ahead bring you well-deserved success.",
-            "Here is to new ideas, strong teamwork and an inspiring year ahead. Happy New Year!"
+            "Here is to new ideas, strong teamwork and an inspiring year ahead. Happy New Year!",
+            "Wishing you a year of smart decisions, meaningful achievements and opportunities that match your talent.",
+            "Thank you for a strong year of collaboration. May the New Year bring continued momentum and success."
           ]
         },
         valentine: {
           romantic: [
             "Happy Valentine's Day to the one who makes ordinary moments feel magical. I love you more every day.",
             "You are my favorite person, my safest place and my sweetest Valentine. Thank you for being you.",
-            "Every love story is special, but I am grateful that ours is mine. Wishing you a beautiful Valentine's Day!"
+            "Every love story is special, but I am grateful that ours is mine. Wishing you a beautiful Valentine's Day!",
+            "My heart still skips a beat because of you. Happy Valentine's Day to my forever favorite.",
+            "You make every season sweeter. Sending all my love today and every day, my Valentine."
           ],
           family: [
             "Sending Valentine's Day love to a wonderful family member. Thank you for bringing so much warmth into my life.",
             "Family love is one of life's greatest gifts. Wishing you a sweet Valentine's Day filled with happiness.",
-            "You are loved today and every day. Happy Valentine's Day, with a warm hug from our family to you!"
+            "You are loved today and every day. Happy Valentine's Day, with a warm hug from our family to you!",
+            "Sending a heart full of family love and a reminder that you are truly cherished.",
+            "Happy Valentine's Day! Thank you for the kindness, laughter and love you bring to our family."
           ],
           customer: [
             "Sending appreciation and warm Valentine's Day wishes. Thank you for being a valued part of the LEE TECH community.",
             "You have a special place in our LEE TECH story. Wishing you a joyful Valentine's Day filled with kindness and smiles.",
-            "With gratitude and appreciation, wishing you a lovely Valentine's Day and many happy moments ahead."
+            "With gratitude and appreciation, wishing you a lovely Valentine's Day and many happy moments ahead.",
+            "A little appreciation goes a long way. Thank you for your trust, and have a wonderful Valentine's Day!",
+            "Wishing you a Valentine's Day filled with good news, kind people and moments worth smiling about."
           ],
           community: [
             "Happy Valentine's Day to a dear friend and valued part of our community. Thank you for your kindness and encouragement.",
             "Sending you a little extra warmth and appreciation today. Wishing you a sweet and joyful Valentine's Day!",
-            "Friendship is a beautiful kind of love. Thank you for being part of my year, and Happy Valentine's Day!"
+            "Friendship is a beautiful kind of love. Thank you for being part of my year, and Happy Valentine's Day!",
+            "Sending you friendship, sunshine and a little Valentine's Day joy. You deserve every good thing.",
+            "Thank you for making life brighter with your kindness. Happy Valentine's Day to a truly special friend."
           ],
           professional: [
             "With appreciation for your partnership and support, wishing you a warm and wonderful Valentine's Day.",
             "Thank you for bringing kindness and excellence to everything you do. Have a lovely Valentine's Day!",
-            "Sending sincere appreciation and best wishes for a Valentine's Day filled with joy and bright moments."
+            "Sending sincere appreciation and best wishes for a Valentine's Day filled with joy and bright moments.",
+            "Wishing you a lovely Valentine's Day and thanking you for the professionalism and care you bring every day.",
+            "With sincere appreciation, sending warm Valentine's Day wishes for a peaceful and joyful day."
           ]
         }
       };
